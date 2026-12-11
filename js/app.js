@@ -2,8 +2,21 @@ const siteName = 'Xuất bản & Bản quyền số';
 const agency = 'Cục Xuất bản và Thư viện | Bộ Văn hóa, Thể thao và Du lịch';
 const email = 'xuatban&banquyenso@gmail.com';
 const aboutPage = 've-chung-toi.html';
+const feedbackPage = 'phan-anh-hoi-dap.html';
+const imagesPath = 'assets/images/';
 const main = document.querySelector('main');
 const params = new URLSearchParams(window.location.search);
+const isEnglish = params.get('lang') === 'en';
+const t = (vi, en) => isEnglish ? en : vi;
+document.documentElement.lang = t('vi', 'en');
+function localizedUrl(href, english = isEnglish) {
+  const [path, hash] = href.split('#');
+  const [page, query] = path.split('?');
+  const options = new URLSearchParams(query);
+  if (english) options.set('lang', 'en');
+  else options.delete('lang');
+  return page + (options.size ? '?' + options : '') + (hash ? '#' + hash : '');
+}
 
 const sections = [
   ['tieu-diem', 'Tiêu điểm'],
@@ -66,7 +79,7 @@ const iconPaths = {
 };
 const icon = (key) => '<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + iconPaths[key] + '</svg>';
 const img = (asset, alt = '', eager = false) =>
-  '<img src="assets/' + asset + '.webp" alt="' + escapeHtml(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
+  '<img src="' + imagesPath + asset + '.webp" alt="' + escapeHtml(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
 const photo = (article, eager = false) => img(article.asset, article.alt, eager);
 const date = (article) => {
   const [day, month, year] = article.date.split(' ').at(-1).split('/');
@@ -74,6 +87,7 @@ const date = (article) => {
 };
 const isCategory = document.body.dataset.page === 'category';
 const isAboutPage = document.body.dataset.page === 'about';
+const isFeedbackPage = document.body.dataset.page === 'feedback';
 const isSectionPage = isCategory && !params.has('q') && !params.has('bai');
 const isLegalPage = isSectionPage && currentSection === 'hanh-lang-phap-ly';
 const featuredArticle = articles[featured];
@@ -82,12 +96,10 @@ const brand = () => '<a class="brand" href="index.html" aria-label="' + siteName
 
 function searchForm(variant = 'header', value = '') {
   const isLookup = variant === 'lookup';
-  const legalLookup = isLegalPage && isLookup;
-  const label = legalLookup ? 'Tra cứu văn bản pháp luật' : 'Tìm kiếm bài viết';
-  const placeholder = legalLookup ? 'Nhập tên văn bản, số hiệu, từ khóa…' :
-    isLookup ? 'Nhập từ khóa, tên bài viết…' : 'Tìm kiếm';
+  const label = 'Tìm kiếm bài viết';
+  const placeholder = isLookup ? 'Nhập từ khóa, tên bài viết…' : 'Tìm kiếm';
   return '<form class="search-form search-' + variant + '" action="chuyen-muc.html" role="search" aria-label="' +
-    label + '"><label class="sr-only" for="search-' +
+    label + '">' + (isEnglish ? '<input type="hidden" name="lang" value="en">' : '') + '<label class="sr-only" for="search-' +
     variant + '">Từ khóa</label><div class="search-input">' + icon('search') +
     '<input id="search-' + variant + '" type="search" name="q" required value="' + escapeHtml(value) +
     '" placeholder="' + placeholder +
@@ -96,13 +108,18 @@ function searchForm(variant = 'header', value = '') {
 
 function header() {
   const links = [[aboutPage, 'Về chúng tôi', 'about'], ...sections.map(([key, label]) =>
-    [categoryPage(key), label, key]), ['index.html#phan-anh', 'Phản ánh & Hỏi đáp']];
+    [categoryPage(key), label, key]), [feedbackPage, 'Phản ánh & Hỏi đáp', 'feedback']];
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const currentUrl = page + location.search + location.hash;
   return '<div class="shell header-top">' + brand() +
-    '<div class="header-tools"><span class="locale" aria-label="Ngôn ngữ hiện tại: Tiếng Việt">VN <span aria-hidden="true">| EN</span></span>' +
+    '<div class="header-tools"><div class="locale" aria-label="' + t('Ngôn ngữ', 'Language') + '">' +
+    '<a lang="vi" hreflang="vi" href="' + escapeHtml(localizedUrl(currentUrl, false)) + '" aria-label="Tiếng Việt"' + (isEnglish ? '' : ' aria-current="true"') + '>VN</a>' +
+    '<span aria-hidden="true">|</span><a lang="en" hreflang="en" href="' + escapeHtml(localizedUrl(currentUrl, true)) +
+    '" aria-label="English"' + (isEnglish ? ' aria-current="true"' : '') + '>EN</a></div>' +
     '<button class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false">Menu</button>' + searchForm() + '</div></div>' +
     '<nav class="shell primary-nav" id="primary-nav" aria-label="Điều hướng chính">' +
     links.map(([href, label, key]) => {
-      const current = key === 'about' ? isAboutPage : isSectionPage && key === currentSection;
+      const current = (key === 'about' && isAboutPage) || (key === 'feedback' && isFeedbackPage) || (isSectionPage && key === currentSection);
       return '<a href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' + label + '</a>';
     }).join('') + '</nav>';
 }
@@ -112,12 +129,14 @@ function footer() {
     '<section><h2>Giấy phép</h2><p>Cơ quan chủ quản: Cục Xuất bản và Thư viện - Bộ Văn hóa, Thể thao và Du lịch</p>' +
     '<p>Chịu trách nhiệm nội dung: Cục trưởng Lưu Đình Phúc</p>' +
     '<p>Giấy phép thiết lập trang thông tin điện tử số 2811/GP-TTĐT do Cục PT-TH &amp; TTĐT - Bộ Thông tin và Truyền thông (nay là Cục Thông tin điện tử và Chuyển đổi số - Bộ Văn hóa, Thể thao và Du lịch) cấp ngày 07/01/2022.</p></section>' +
-    '<section><h2>Thông tin liên hệ</h2><address><p>Địa chỉ: Số 10 phố Đường Thành, phường Hoàn Kiếm, Hà Nội.</p>' +
+    '<section><h2>Thông tin liên hệ</h2><address><p>' + t('Địa chỉ: Số 10 phố Đường Thành, phường Hoàn Kiếm, ', 'Address: 10 Đường Thành Street, Hoàn Kiếm, ') +
+    '<span class="place-name">' + t('Hà Nội.', 'Hanoi.') + '</span></p>' +
     '<p>Email: <a href="mailto:' + encodeURIComponent(email) + '">' + email + '</a></p>' +
     '<p>Hotline: <a href="tel:+84815666166">0815.666.166</a></p></address>' +
-    '<div class="footer-social">' + img('legal-social') +
-    '<a href="https://www.facebook.com/thongtinvanhoathethaovadulich" target="_blank" rel="noopener noreferrer" aria-label="Facebook của Bộ Văn hóa, Thể thao và Du lịch"></a>' +
-    '<a href="https://www.youtube.com/channel/UCueQ0oLpwJYec1UwAwzVBQQ" target="_blank" rel="noopener noreferrer" aria-label="YouTube của Cổng thông tin Bộ Văn hóa, Thể thao và Du lịch"></a></div></section></div>' +
+    '<nav class="footer-social" aria-label="' + t('Mạng xã hội của Cục', 'Follow the Authority') + '">' +
+    '<a class="social-facebook" href="https://www.facebook.com/people/C%E1%BB%A5c-Xu%E1%BA%A5t-b%E1%BA%A3n-v%C3%A0-Th%C6%B0-vi%E1%BB%87n-B%E1%BB%99-V%C4%83n-h%C3%B3a-Th%E1%BB%83-thao-v%C3%A0-Du-l%E1%BB%8Bch/61595702319141/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"></a>' +
+    '<a class="social-youtube" href="https://www.youtube.com/@XuatbanThuvien" target="_blank" rel="noopener noreferrer" aria-label="YouTube"></a>' +
+    '<a class="social-tiktok" href="https://www.tiktok.com/@xuatbanthuvien?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok"></a></nav></section></div>' +
     '<p class="copyright">© 2026 XB&amp;BQS - Mọi quyền được bảo lưu. Nghiêm cấm sao chép dưới mọi hình thức.</p></div>';
 }
 
@@ -159,30 +178,32 @@ function spotlightPhoto(slot) {
     img(asset, alt || articles[key].title, true) + '</a>';
 }
 
-function lookup() {
-  const topics = [
-    ['legal-publishing', ['Pháp luật về', 'hoạt động xuất bản'], 'Luật Xuất bản'],
-    ['legal-copyright', ['Pháp luật về', 'quyền tác giả và', 'quyền liên quan'], 'Bản quyền'],
-    ['legal-protection', ['Pháp luật về bảo vệ và', 'xử lý hành vi xâm phạm', 'bản quyền'], 'Xâm phạm bản quyền'],
-    ['legal-treaties', ['Điều ước quốc tế về', 'quyền tác giả và', 'quyền liên quan'], 'Điều ước quốc tế'],
-  ];
-  return '<section class="lookup" aria-labelledby="lookup-title"><h2 id="lookup-title">Thư viện văn bản pháp luật</h2>' +
-    '<div class="lookup-body">' + searchForm('lookup') + '</div><div class="lookup-links">' +
-    topics.map(([asset, lines, term]) => '<a href="' + searchPage(term) + '">' + img(asset) + '<span class="lookup-label">' +
-      lines.map((line) => '<span>' + line + '</span>').join(' ') + '</span></a>').join('') +
-    '</div></section>';
+function feedbackSection() {
+  return '<div class="shell home-end"><section id="phan-anh" aria-labelledby="feedback-title">' +
+    '<div class="section-heading"><h2 id="feedback-title">Phản ánh &amp; Hỏi đáp</h2></div>' +
+    '<div class="feedback-grid"><a href="' + feedbackPage + '#gui-phan-anh">' +
+    img('feedback-report') + '<span><strong>Gửi phản ánh</strong><small>Thông báo hành vi xâm phạm bản quyền</small></span></a>' +
+    '<a href="' + feedbackPage + '#hoi-dap">' + img('feedback-question') +
+    '<span><strong>Đặt câu hỏi</strong><small>Gửi thắc mắc cần được giải đáp</small></span></a></div></section>' +
+    '<div id="gioi-thieu" class="ministry"><a href="https://bvhttdl.gov.vn/" target="_blank" rel="noopener noreferrer">' +
+    img('ministry', 'Bộ Văn hóa, Thể thao và Du lịch') + '</a></div></div>';
 }
 
-function feedbackSection(isPage = false) {
-  const heading = isPage ? 'h1' : 'h2';
-  return '<div class="shell home-end' + (isPage ? ' about-page' : '') + '"><section id="phan-anh" aria-labelledby="feedback-title">' +
-    '<div class="section-heading"><' + heading + ' id="feedback-title">Phản ánh &amp; Hỏi đáp</' + heading + '></div>' +
-    '<div class="feedback-grid"><a href="mailto:' + encodeURIComponent(email) + '?subject=Phan%20anh%20ban%20quyen">' +
-    img('feedback-report') + '<span><strong>Gửi phản ánh</strong><small>Thông báo hành vi xâm phạm bản quyền</small></span></a>' +
-    '<a href="mailto:' + encodeURIComponent(email) + '?subject=Hoi%20dap%20ban%20quyen">' + img('feedback-question') +
-    '<span><strong>Đặt câu hỏi</strong><small>Gửi thắc mắc cần được giải đáp</small></span></a></div></section>' +
-    '<section id="gioi-thieu" class="ministry" aria-label="Bộ Văn hóa, Thể thao và Du lịch">' +
-    img(isPage ? 'about-ministry' : 'ministry', 'Bộ Văn hóa, Thể thao và Du lịch') + '</section></div>';
+const shieldSlides = ['bao-ve-ban-quyen', featured, 'sach-dien-tu-lau', 'luat-xuat-ban'];
+function shieldSlide(active) {
+  const key = shieldSlides[active];
+  const article = articles[key];
+  return '<a class="shield-image" href="' + articlePage(key) + '">' + photo(article) + '</a>' +
+    '<div class="shield-copy"><div class="shield-caption" aria-live="polite"><h3><a href="' + articlePage(key) + '">' +
+    article.title + '</a></h3>' + (article.excerpt ? '<p>' + article.excerpt + '</p>' : '') + date(article) + '</div>' +
+    '<div class="shield-carousel"><div class="shield-thumbnails" id="shield-photos">' +
+    shieldSlides.map((_, index) => (active + index + 1) % shieldSlides.length).slice(0, -1).map((index) => {
+      const next = articles[shieldSlides[index]];
+      return '<button type="button" data-shield-index="' + index + '" aria-label="' +
+        escapeHtml(t('Xem bài ', 'Preview article ') + translate(next.title)) + '">' + photo(next) + '</button>';
+    }).join('') + '</div><button class="shield-next photo-arrow" type="button" data-shield-index="' +
+    ((active + 1) % shieldSlides.length) + '" aria-label="' + t('Bài tiếp theo', 'Next article') +
+    '" aria-controls="shield-photos"></button></div></div>';
 }
 
 function home() {
@@ -195,8 +216,7 @@ function home() {
   ];
   return '<section class="home-hero" id="ve-chung-toi"><div class="shell hero-inner"><div class="hero-content">' +
     '<h1>Xuất bản <em>&amp;</em><br>Bản quyền số</h1><p>Bảo vệ bản quyền – Kết nối tri thức</p>' +
-    '<a href="' + aboutPage + '">Về chúng tôi <span aria-hidden="true"></span></a></div></div>' +
-    '<a class="hero-contact" href="#phan-anh" aria-label="Phản ánh và hỏi đáp">' + img('hero-contact', '', true) + '</a></section>' +
+    '<a href="' + aboutPage + '">Về chúng tôi <span aria-hidden="true"></span></a></div></div></section>' +
     '<section class="spotlight" aria-labelledby="spotlight-title"><div class="shell"><div class="section-heading"><h2 id="spotlight-title">Tiêu điểm</h2></div></div>' +
     '<figure class="spotlight-carousel" data-spotlight><div class="spotlight-viewport"><div class="spotlight-track">' +
     [-2, -1, 0, 1, 2].map(spotlightPhoto).join('') + '</div></div>' + slideControls('Chuyển bài tiêu điểm') +
@@ -209,34 +229,26 @@ function home() {
     '<section class="home-hot">' + sectionHeading('Điểm nóng', 'diem-nong') + '<div class="hot-grid">' +
     card('sach-dien-tu-lau', 'overlay large') + card('sach-dien-tu-lau', 'hot-middle', 'speaker') +
     card('sach-dien-tu-lau', 'hot-last', 'speaker') + '</div></section>' +
-    '<section class="shield-section">' + sectionHeading('Lá chắn số', 'la-chan-so') + '<div class="shield-grid">' +
-    '<a class="shield-image" href="' + articlePage('bao-ve-ban-quyen') + '">' + photo(articles['bao-ve-ban-quyen']) + '</a>' +
-    '<div class="shield-copy"><h3><a href="' + articlePage('bao-ve-ban-quyen') + '">' + articles['bao-ve-ban-quyen'].title +
-    '</a></h3><p>' + articles['bao-ve-ban-quyen'].excerpt + '</p>' + date(articles['bao-ve-ban-quyen']) +
-    '<div class="shield-carousel" data-carousel><div class="shield-thumbnails" id="shield-photos" data-carousel-track>' +
-    '<a href="' + articlePage('bao-ve-ban-quyen') + '">' + img('gallery', 'Không gian trưng bày') +
-    '</a><a href="' + articlePage(featured) + '">' + img('conference', 'Đại biểu phát biểu tại hội nghị') + '</a></div>' +
-    '<button class="shield-next photo-arrow" type="button" data-step="1" data-wrap aria-label="Ảnh tiếp theo" aria-controls="shield-photos"></button></div>' +
-    '</div></div></section>' +
+    '<section class="shield-section">' + sectionHeading('Lá chắn số', 'la-chan-so') + '<div class="shield-grid" data-shield>' +
+    shieldSlide(0) + '</div></section>' +
     '<section class="expert-section" data-carousel><div class="section-heading"><h2><a href="' +
     categoryPage('goc-nhin-chuyen-gia') + '">Góc nhìn chuyên gia</a></h2></div>' +
     slideControls('Cuộn góc nhìn chuyên gia') + '<div class="expert-track" data-carousel-track>' +
     Array.from({ length: 4 }, () => '<a class="expert-card" href="' + articlePage('luu-dinh-phuc') + '">' +
-      photo(articles['luu-dinh-phuc']) + '<div><p>Sapo sapo sapo sapo sapo<br> sapo sapo sapo sapo sapo</p>' +
-      '<strong>Ông Lưu Đình Phúc -<br> Cục trưởng Cục Xuất bản<br> và Thư viện</strong></div></a>').join('') +
+      photo(articles['luu-dinh-phuc']) + '<div><p>' + t('Góc nhìn về xuất bản và bản quyền', 'Perspectives on publishing and copyright') + '</p>' +
+    '<strong>' + t('Ông Lưu Đình Phúc<br>Cục trưởng Cục Xuất bản và Thư viện',
+      'Lưu Đình Phúc<br>Director of the Authority of Publication and Library') + '</strong></div></a>').join('') +
     '</div></section></div>' +
-    '<figure class="book-quote"><blockquote><span class="sr-only">Một </span><span class="quote-number" aria-hidden="true">' +
-    img('quote-number') + '</span><span class="quote-words"><span>cuốn sách là</span> giấc mơ mà bạn cầm trên tay.</span></blockquote>' +
-    '<figcaption><strong>Neil Gaiman</strong><br>Nhà văn, tác giả người Anh</figcaption></figure>' +
+    quoteOfTheDay() +
     feedbackSection();
 }
 
-function categoryFeature(key, label, showArrow = true) {
+function categoryFeature(key, label) {
   const item = articles[key];
   return '<article class="category-feature"><a href="' + articlePage(key) + '">' + photo(item, true) +
     '<div class="category-feature-copy"><h2>' + item.title + '</h2>' +
     (item.excerpt ? '<p>' + item.excerpt + '</p>' : '') +
-    '<div class="feature-meta">' + date(item) + (showArrow ? arrow : '') + '</div></div></a>' +
+    '<div class="feature-meta">' + date(item) + arrow + '</div></div></a>' +
     '<h1 class="category-ribbon">' + label + '</h1></article>';
 }
 
@@ -255,45 +267,107 @@ function tags() {
 
 function category() {
   const label = sectionNames[currentSection];
-  const compact = currentSection === 'diem-nong';
   const isSpotlight = currentSection === 'tieu-diem';
-  const useFeatureLayout = isSpotlight || isLegalPage;
-  const lead = { 'la-chan-so': 'bao-ve-ban-quyen', 'goc-nhin-chuyen-gia': 'luu-dinh-phuc' }[currentSection] || featured;
+  const lead = { 'diem-nong': 'sach-dien-tu-lau', 'la-chan-so': 'bao-ve-ban-quyen',
+    'goc-nhin-chuyen-gia': 'luu-dinh-phuc' }[currentSection] || featured;
   document.title = label + ' | ' + siteName;
-  if (compact) {
-    return '<section class="shell category-shell compact"><div class="category-opening">' +
-      '<span class="vertical-title" aria-hidden="true">' + label + '</span>' + categoryFeature(featured, label, false) +
-      '<div class="compact-stories">' + [1, 2, 3].map((index) => card(featured, 'compact-card', 'hot-story-' + index)).join('') +
-      '</div></div></section>';
-  }
   const short = ['spotlight-brief-first', 'spotlight-brief-second'].map((asset) =>
     '<article class="brief-story"><a class="brief-image" href="' + articlePage(featured) + '">' +
-    (useFeatureLayout ? img(asset, featuredArticle.alt) : photo(featuredArticle)) +
+    img(asset, featuredArticle.alt) +
     '</a><div><h2><a href="' + articlePage(featured) + '">' + featuredArticle.title + '</a></h2><p>' +
     featuredArticle.excerpt + '</p>' + date(featuredArticle) + '</div></article>'
   ).join('');
-  return '<section class="shell category-shell' + (useFeatureLayout ? ' feature-category' : '') +
+  return '<section class="shell category-shell feature-category' +
     (isSpotlight ? ' spotlight-category' : '') +
-    '"><div class="category-opening"><div class="vertical-title" aria-hidden="true">' +
-    label + '</div>' + categoryFeature(lead, label) + '</div><div class="category-columns"><div class="brief-list">' + short +
+    '"><div class="category-opening">' + categoryFeature(lead, label) + '</div><div class="category-columns"><div class="brief-list">' + short +
     '</div>' + tags() + '</div><div class="category-columns"><div class="story-grid">' +
     Array.from({ length: 4 }, () => card(team)).join('') + '</div>' + popular() +
     '</div><div class="story-grid bottom-stories">' + Array.from({ length: 3 }, () => card(team)).join('') + '</div>' +
-    (isLegalPage ? lookup() : '') + '</section>';
+    (isLegalPage ? legalLibrary() : '') + '</section>';
 }
 
 const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd');
 
+const articleTranslations = {
+  'ban-quyen-dien-tu': ['Preventing online copyright infringement of electronic publications',
+    'In late September, Hanoi takes on a gentler rhythm as the weather cools and the leaves change. Around Hồ Gươm, Phan Đình Phùng and Hồ Tây, autumn brings a quieter pace to familiar parts of the capital.', 'Players and supporters celebrate at the Shopee Cup'],
+  'trai-tim-do': ['Red hearts beat together in Singapore', '', 'Hanoi Police FC team photo'],
+  'luat-xuat-ban': ['Revised Publishing Law paves the way for e-books', '', 'A publishing and distribution conference'],
+  'sach-dien-tu-lau': ['Da Nang prosecutes three people over pirated e-books', '', 'Law enforcement officers at a meeting'],
+  'bao-ve-ban-quyen': ['How can copyright be protected online?', 'Online copyright infringement is becoming more common, taking many forms and causing a range of harms.', 'A meeting about publishing and distribution'],
+  'luu-dinh-phuc': ['Lưu Đình Phúc', 'Director of the Authority of Publication and Library.', 'Lưu Đình Phúc speaking at a conference'],
+};
+const englishCopy = new Map([
+  [siteName, 'Publishing & Digital Copyright'], [agency, 'Authority of Publication and Library | Ministry of Culture, Sports and Tourism'],
+  ['Về chúng tôi', 'About us'], ['Tiêu điểm', 'Spotlight'], ['Hành lang pháp lý', 'Legal Framework'], ['Điểm nóng', 'In the News'],
+  ['Lá chắn số', 'Digital Shield'], ['Góc nhìn chuyên gia', 'Expert Perspectives'], ['Xuất bản', 'Publishing'], ['Bản quyền số', 'Digital Copyright'],
+  ['Bảo vệ bản quyền – Kết nối tri thức', 'Protecting copyright, connecting knowledge'],
+  ['Những con số biết nói', 'Publishing in numbers'], ['Xuất bản phẩm điện tử', 'Electronic publications'],
+  ['Nhà xuất bản tham gia xuất bản điện tử', 'Publishers involved in digital publishing'],
+  ['Bản và lượt phát hành điện tử', 'Digital copies and releases'], ['37 triệu', '37 million'],
+  ['37 triệu bản và lượt phát hành điện tử', '37 million digital copies and releases'],
+  ['Mức giảm doanh thu được một số đơn vị phản ánh do vi phạm bản quyền xuất bản phẩm điện tử.', 'Revenue decline reported by some organizations due to digital publication copyright infringement.'],
+  ['Đọc bài viết', 'Read article'], ['Xem thêm', 'See more'], ['Đọc nhiều nhất', 'Most read'], ['Tags hot trend', 'Trending tags'],
+  ['Phản ánh & Hỏi đáp', 'Reports & FAQs'], ['Gửi phản ánh', 'Report an issue'], ['Đặt câu hỏi', 'Ask a question'],
+  ['Thông báo hành vi xâm phạm bản quyền', 'Report suspected copyright infringement'], ['Gửi thắc mắc cần được giải đáp', 'Find answers to common questions'],
+  ['Giấy phép', 'License'], ['Thông tin liên hệ', 'Contact'],
+  ['Cơ quan chủ quản: Cục Xuất bản và Thư viện - Bộ Văn hóa, Thể thao và Du lịch', 'Governing body: Authority of Publication and Library, Ministry of Culture, Sports and Tourism'],
+  ['Chịu trách nhiệm nội dung: Cục trưởng Lưu Đình Phúc', 'Editorial responsibility: Director Lưu Đình Phúc'],
+  ['Giấy phép thiết lập trang thông tin điện tử số 2811/GP-TTĐT do Cục PT-TH & TTĐT - Bộ Thông tin và Truyền thông (nay là Cục Thông tin điện tử và Chuyển đổi số - Bộ Văn hóa, Thể thao và Du lịch) cấp ngày 07/01/2022.', 'Website license No. 2811/GP-TTĐT, issued on 7 January 2022 by the competent authority under the Ministry of Information and Communications.'],
+  ['Bộ Văn hóa, Thể thao và Du lịch', 'Ministry of Culture, Sports and Tourism'],
+  ['© 2026 XB&BQS - Mọi quyền được bảo lưu. Nghiêm cấm sao chép dưới mọi hình thức.', '© 2026 XB&BQS. All rights reserved. Unauthorized reproduction is prohibited.'],
+  ['Điều hướng chính', 'Main navigation'], ['Chuyển đến nội dung', 'Skip to content'], ['Trang chủ', 'Home'], ['Chuyên mục', 'Section'],
+  ['Tìm kiếm', 'Search'], ['Từ khóa', 'Keyword'], ['Tìm kiếm bài viết', 'Search articles'],
+  ['Nhập từ khóa, tên bài viết…', 'Enter a keyword or article title…'], ['Nhập từ khóa để tìm bài viết.', 'Enter a keyword to find articles.'],
+  ['Không tìm thấy bài viết', 'Article not found'], ['Về trang chủ', 'Back to home'],
+  ['Bài viết hiện có tiêu đề và ảnh từ bản thiết kế.', 'The design currently provides a headline and image for this article.'],
+  ['Mục trước', 'Previous item'], ['Mục tiếp theo', 'Next item'],
+  ['Chuyển bài tiêu điểm', 'Browse spotlight articles'], ['Cuộn góc nhìn chuyên gia', 'Browse expert perspectives'],
+  ['Đại biểu phát biểu tại hội nghị về xuất bản', 'Delegate speaking at a publishing conference'],
+]);
+Object.entries(articles).forEach(([key, {title, excerpt, alt}]) => {
+  const [headline, summary, description] = articleTranslations[key];
+  englishCopy.set(title, headline);
+  if (excerpt) englishCopy.set(excerpt, summary);
+  englishCopy.set(alt, description);
+});
+const translate = (text) => t(text, englishCopy.get(text) ?? text);
+
+function localize(root) {
+  if (!isEnglish) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const value = node.textContent.trim();
+    if (englishCopy.has(value)) node.textContent = node.textContent.replace(value, englishCopy.get(value));
+  }
+  root.querySelectorAll('[alt],[aria-label],[placeholder]').forEach((element) => {
+    ['alt', 'aria-label', 'placeholder'].forEach((attribute) => {
+      const value = element.getAttribute(attribute);
+      if (englishCopy.has(value)) element.setAttribute(attribute, englishCopy.get(value));
+      else if (value?.startsWith('Xem thêm ')) element.setAttribute(attribute, 'See more in ' + translate(value.slice(9)));
+      else if (value === siteName + ' – Trang chủ') element.setAttribute(attribute, 'Publishing & Digital Copyright – Home');
+    });
+  });
+  root.querySelectorAll('a[href]').forEach((link) => {
+    const href = link.getAttribute('href');
+    if (!link.closest('.locale') && /^(index|chuyen-muc|ve-chung-toi|phan-anh-hoi-dap)\.html(?:[?#]|$)/.test(href)) {
+      link.setAttribute('href', localizedUrl(href));
+    }
+  });
+}
+
 function search() {
   const query = params.get('q').trim();
   const terms = normalize(query).split(/\s+/);
-  const results = query ? Object.entries(articles).filter(([, item]) => {
-    const text = normalize([item.title, item.excerpt || '', sectionNames[item.section], ...item.tags].join(' '));
+  const results = query ? Object.entries(articles).filter(([key, item]) => {
+    const text = normalize([item.title, item.excerpt || '', sectionNames[item.section],
+      englishCopy.get(sectionNames[item.section]), ...articleTranslations[key].slice(0, 2), ...item.tags].join(' '));
     return terms.every((term) => text.includes(term.replace(/^#/, '')));
   }) : [];
   document.title = 'Tìm kiếm | ' + siteName;
   return '<section class="shell reading search-results"><h1>Tìm kiếm</h1>' + searchForm('lookup', query) +
-    (query ? '<p role="status">' + results.length + ' kết quả cho <strong>“' + escapeHtml(query) + '”</strong></p>' :
+    (query ? '<p role="status">' + results.length + t(' kết quả cho ', ' results for ') + '<strong>“' + escapeHtml(query) + '”</strong></p>' :
       '<p>Nhập từ khóa để tìm bài viết.</p>') +
     (results.length ? '<div class="story-grid bottom-stories">' + results.map(([key]) => card(key)).join('') +
       '</div>' : '') + '</section>';
@@ -313,8 +387,15 @@ function articlePageContent() {
 if (isLegalPage) document.body.dataset.section = currentSection;
 document.querySelector('#site-header').innerHTML = header();
 document.querySelector('#site-footer').innerHTML = footer();
-main.innerHTML = isAboutPage ? feedbackSection(true) :
+main.innerHTML = isAboutPage ? '<h1 class="sr-only">' + t('Về chúng tôi', 'About us') + '</h1>' :
+  isFeedbackPage ? feedbackPageContent() :
   !isCategory ? home() : params.has('q') ? search() : params.has('bai') ? articlePageContent() : category();
+document.title = document.title.split(' | ').map(translate).join(' | ');
+localize(document.body);
+setupCopyrightAssistant();
+wireLegalLibrary();
+wireReport();
+if (location.hash && /^#[\w-]+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
 main.classList.add('page-enter');
 
 const navToggle = document.querySelector('.nav-toggle');
@@ -367,11 +448,12 @@ if (spotlight) {
       panels.forEach((panel, index) => {
         const [key, asset, alt] = spotlightSlides[position(active + index - 2)];
         const image = panel.querySelector('img');
-        panel.href = articlePage(key);
-        image.src = 'assets/' + asset + '.webp';
-        image.alt = alt || articles[key].title;
+        panel.href = localizedUrl(articlePage(key));
+        image.src = imagesPath + asset + '.webp';
+        image.alt = translate(alt || articles[key].title);
       });
       current.innerHTML = spotlightCaption(active);
+      localize(current);
     }
     paint(0);
   }
@@ -475,3 +557,50 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
     }
   }));
 });
+
+const shield = document.querySelector('[data-shield]');
+if (shield) {
+  let activeShield = 0;
+  let startSwipe;
+  let ignoreShieldClick = false;
+  const showShield = (index) => {
+    activeShield = (index + shieldSlides.length) % shieldSlides.length;
+    shield.innerHTML = shieldSlide(activeShield);
+    localize(shield);
+  };
+  shield.addEventListener('click', (event) => {
+    if (ignoreShieldClick && event.detail && event.target.closest('.shield-image')) {
+      event.preventDefault();
+      ignoreShieldClick = false;
+      return;
+    }
+    const button = event.target.closest('[data-shield-index]');
+    if (!button) return;
+    const keepFocus = button.matches(':focus-visible');
+    showShield(Number(button.dataset.shieldIndex));
+    if (keepFocus) shield.querySelector('.shield-next').focus({preventScroll: true});
+  });
+  shield.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || !event.target.closest('.shield-image')) return;
+    ignoreShieldClick = false;
+    if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+      startSwipe = {x: event.clientX, y: event.clientY};
+    }
+  });
+  shield.addEventListener('pointercancel', () => { startSwipe = null; });
+  shield.addEventListener('pointerup', (event) => {
+    if (!startSwipe) return;
+    const dx = event.clientX - startSwipe.x;
+    const dy = event.clientY - startSwipe.y;
+    startSwipe = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+    ignoreShieldClick = true;
+    showShield(activeShield - Math.sign(dx));
+  });
+  shield.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    showShield(activeShield + (event.key === 'ArrowRight' ? 1 : -1));
+    shield.querySelector('.shield-next').focus({preventScroll: true});
+  });
+}

@@ -63,7 +63,6 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) =>
 const arrow = '<span aria-hidden="true">⟶</span>';
 const iconPaths = {
   search: '<circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/>',
-  chat: '<path d="M20 15a2 2 0 0 1-2 2h-5l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2Z"/><path d="M8 9h7m-7 4h4"/>',
 };
 const icon = (key) => '<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + iconPaths[key] + '</svg>';
 const img = (asset, alt = '', eager = false) =>
@@ -196,8 +195,8 @@ function home() {
   ];
   return '<section class="home-hero" id="ve-chung-toi"><div class="shell hero-inner"><div class="hero-content">' +
     '<h1>Xuất bản <em>&amp;</em><br>Bản quyền số</h1><p>Bảo vệ bản quyền – Kết nối tri thức</p>' +
-    '<a href="' + aboutPage + '">Về chúng tôi <span aria-hidden="true">▶</span></a></div></div>' +
-    '<a class="hero-contact" href="#phan-anh" aria-label="Phản ánh và hỏi đáp">' + icon('chat') + '</a></section>' +
+    '<a href="' + aboutPage + '">Về chúng tôi <span aria-hidden="true"></span></a></div></div>' +
+    '<a class="hero-contact" href="#phan-anh" aria-label="Phản ánh và hỏi đáp">' + img('hero-contact', '', true) + '</a></section>' +
     '<section class="spotlight" aria-labelledby="spotlight-title"><div class="shell"><div class="section-heading"><h2 id="spotlight-title">Tiêu điểm</h2></div></div>' +
     '<figure class="spotlight-carousel" data-spotlight><div class="spotlight-viewport"><div class="spotlight-track">' +
     [-2, -1, 0, 1, 2].map(spotlightPhoto).join('') + '</div></div>' + slideControls('Chuyển bài tiêu điểm') +

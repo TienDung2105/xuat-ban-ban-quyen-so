@@ -52,9 +52,22 @@ const copyrightFaq = [
   { question: ['Thông tin cá nhân của tôi được bảo vệ như thế nào?', 'How is my personal information protected?'], answer: ['Trang này soạn bản nháp trong trình duyệt. Khi tiếp tục bằng ứng dụng email, bạn có thể xem lại thông tin trước khi tự gửi. Nếu dùng cổng chính thức, hãy đọc thông báo xử lý dữ liệu trên biểu mẫu của cổng.', 'This site prepares a draft in your browser. If you continue in your email app, you can review the information before sending it. If you use the official portal, read the data notice on its form.'], keywords: ['thông tin cá nhân', 'bảo mật', 'dữ liệu', 'privacy', 'personal information'], source: officialFeedback },
 ];
 
-const wipoCreators = 'https://www.wipo.int/en/web/wipo-magazine/articles/jean-michel-jarre-on-culture-creators-and-the-tech-industry-38979';
+const wipoCreators = ['WIPO', 'https://www.wipo.int/en/web/wipo-magazine/articles/jean-michel-jarre-on-culture-creators-and-the-tech-industry-38979'];
+const wipoDuffy = ['WIPO', 'https://www.wipo.int/en/web/wipo-magazine/articles/the-case-for-authors-rights-a-view-from-within-38791'];
+const hugoSpeech = ['Wikisource', 'https://fr.wikisource.org/wiki/Actes_et_paroles/Depuis_l%E2%80%99exil/1878'];
 const dailyQuotes = [
   ['Quyền của tác giả thực chất là sự tôn trọng.', 'Authors’ rights are really about respect.', 'Baz Luhrmann', 'Đạo diễn điện ảnh', 'Film director', wipoCreators],
-  ['Chúng ta viết vì yêu công việc ấy, nhưng cũng cần được trả công.', 'We write for the love of it, but we also need to be paid.', 'Maureen Duffy', 'Nhà văn', 'Writer', 'https://www.wipo.int/en/web/wipo-magazine/articles/the-case-for-authors-rights-a-view-from-within-38791'],
+  ['Chúng ta sáng tác vì tình yêu dành cho công việc ấy, nhưng chúng ta cũng cần được trả công. Không thể chỉ sống bằng tình yêu.',
+    'We write for the love of it, but we also need to be paid … we can’t just run on our love alone.',
+    'Maureen Duffy', 'Nhà văn', 'Writer', wipoDuffy],
+  ['Công nghệ số giúp việc sáng tạo và truyền tải nội dung trở nên dễ dàng hơn, nhưng cũng khiến việc sao chép, vi phạm bản quyền và phủ nhận quyền tác giả trở nên dễ dàng hơn.',
+    'Digital tools make it easier to create and share work, but also to copy it without permission or deny the author recognition.',
+    'Maureen Duffy', 'Nhà văn', 'Writer', wipoDuffy, true],
+  ['Người viết sở hữu tác phẩm của mình là người viết tự do. Tước đi tài sản ấy cũng là tước đi sự độc lập của họ.',
+    'A writer who owns their work is a free writer. Taking away that ownership also takes away their independence.',
+    'Victor Hugo', 'Nhà văn, nhà thơ', 'Writer and poet', hugoSpeech],
   ['Hãy bảo vệ, sáng tạo và truyền tải. Tương lai của văn hóa phụ thuộc vào quyền của các tác giả.', 'Protect, invent, transmit. The future of culture depends on authors’ rights.', 'Antón Patiño', 'Họa sĩ', 'Painter', wipoCreators],
+  ['Chúng ta viết sách để tiếp cận độc giả, nhưng cũng cần có nguồn thu xứng đáng để tiếp tục sáng tạo.',
+    'We write books to reach readers, and we need fair compensation to keep creating.',
+    'Maureen Duffy', 'Nhà văn', 'Writer', wipoDuffy, true],
 ];

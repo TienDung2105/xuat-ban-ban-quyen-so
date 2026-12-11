@@ -53,15 +53,18 @@ function wireLegalLibrary() {
 }
 
 function quoteOfTheDay() {
-  const parts = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: 'numeric', day: 'numeric'})
-    .formatToParts(new Date());
-  const day = Object.fromEntries(parts.map(({type, value}) => [type, Number(value)]));
-  const dayIndex = Date.UTC(day.year, day.month - 1, day.day) / 86400000;
-  const [vi, en, author, roleVi, roleEn, source] = dailyQuotes[dayIndex % dailyQuotes.length];
+  const previous = history.state?.quoteIndex;
+  const index = Number.isInteger(previous) && previous >= 0 ? (previous + 1) % dailyQuotes.length : 0;
+  history.replaceState({...history.state, quoteIndex: index}, '');
+  const [vi, en, author, roleVi, roleEn, [sourceName, sourceUrl], isParaphrase] = dailyQuotes[index];
+  const text = t(vi, en);
+  const passage = isParaphrase ? '<p class="quote-text">' + text + '</p>' :
+    '<blockquote cite="' + sourceUrl + '">' + text + '</blockquote>';
   return '<figure class="book-quote daily-quote"><div class="daily-quote-copy"><h2>' +
-    t('Câu nói mỗi ngày', 'Quote of the day') + '</h2><blockquote>' + t(vi, en) +
-    '</blockquote><figcaption><strong>' + author + '</strong> · ' + t(roleVi, roleEn) +
-    ' · <a href="' + source + '" target="_blank" rel="noopener noreferrer">WIPO</a></figcaption></div></figure>';
+    t('Câu nói mỗi ngày', 'Quote of the day') + '</h2>' + passage +
+    '</div><figcaption><strong>' + author + '</strong> · ' + t(roleVi, roleEn) +
+    (isParaphrase ? ' · ' + t('Diễn giải', 'Paraphrase') : '') +
+    ' · <a href="' + sourceUrl + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a></figcaption></figure>';
 }
 
 function feedbackPageContent() {

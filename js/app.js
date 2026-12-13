@@ -42,9 +42,10 @@ const articles = {
     section: 'tieu-diem', tags: ['Bùi Hoàng Việt Anh'],
   },
   'luat-xuat-ban': {
-    title: 'Luật Xuất bản sửa đổi mở đường cho sách điện tử',
-    asset: 'publishing', alt: 'Hội nghị của Cục Xuất bản, In và Phát hành', date: '06/12/2026',
-    section: 'hanh-lang-phap-ly', tags: ['Luật Xuất bản', 'Xuất bản điện tử'],
+    title: 'Luật Xuất bản sửa đổi tăng cường bảo vệ bản quyền trong kỷ nguyên AI',
+    excerpt: 'Vừa qua, Quốc hội đã thông qua Luật sửa đổi, bổ sung một số điều của Luật Xuất bản với nhiều nội dung đáng chú ý về trách nhiệm khi ứng dụng trí tuệ nhân tạo (AI), bảo vệ quyền tác giả, quyền liên quan và đổi mới phương thức quản lý.',
+    asset: 'publishing', alt: 'Hội nghị của Cục Xuất bản, In và Phát hành', date: articleDate,
+    section: 'tieu-diem', tags: ['LuatXuatBan', 'BanQuyenSo', 'AITrongXuatBan', 'XuatBanDienTu', 'QuyenTacGia'],
   },
   'sach-dien-tu-lau': {
     title: 'Đà Nẵng khởi tố 3 đối tượng kinh doanh sách điện tử lậu',
@@ -76,10 +77,18 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) =>
 const arrow = '<span aria-hidden="true">⟶</span>';
 const iconPaths = {
   search: '<circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/>',
+  thumbsUp: '<path d="M7 10v12m8-16.1L14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/>',
+  flag: '<path d="M4 22V3m0 1c5-3 10 3 16 0v11c-6 3-11-3-16 0"/>',
 };
 const icon = (key) => '<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + iconPaths[key] + '</svg>';
+// Reserve space before the original article photograph loads.
+const photoSizes = {
+  'football-cup': [1280, 853], 'football-team': [768, 432], publishing: [1000, 750],
+  enforcement: [1000, 648], speaker: [900, 599],
+};
 const img = (asset, alt = '', eager = false) =>
-  '<img src="' + imagesPath + asset + '.webp" alt="' + escapeHtml(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
+  '<img src="' + imagesPath + asset + '.webp" alt="' + escapeHtml(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"' +
+    (photoSizes[asset] ? ' width="' + photoSizes[asset][0] + '" height="' + photoSizes[asset][1] + '"' : '') + '>';
 const photo = (article, eager = false) => img(article.asset, article.alt, eager);
 const date = (article) => {
   const [day, month, year] = article.date.split(' ').at(-1).split('/');
@@ -119,7 +128,9 @@ function header() {
     '<button class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false">Menu</button>' + searchForm() + '</div></div>' +
     '<nav class="shell primary-nav" id="primary-nav" aria-label="Điều hướng chính">' +
     links.map(([href, label, key]) => {
-      const current = (key === 'about' && isAboutPage) || (key === 'feedback' && isFeedbackPage) || (isSectionPage && key === currentSection);
+      const isArticleSection = isCategory && key === articles[params.get('bai')]?.section;
+      const current = (key === 'about' && isAboutPage) || (key === 'feedback' && isFeedbackPage) ||
+        (isSectionPage && key === currentSection) || isArticleSection;
       return '<a href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' + label + '</a>';
     }).join('') + '</nav>';
 }
@@ -160,14 +171,16 @@ function slideControls(label, extraClass = '') {
 
 const spotlightSlides = [
   [featured, 'conference', 'Đại biểu phát biểu tại hội nghị về xuất bản', '06/12/2026'],
-  ['luat-xuat-ban', 'publishing', '', '06/12/2026'],
+  ['luat-xuat-ban', 'publishing', '', articleDate],
   ['bao-ve-ban-quyen', 'gallery', '', '07/12/2026'],
 ];
 
 function spotlightCaption(index) {
   const [key, , , displayDate] = spotlightSlides[index];
-  return '<h3><a href="' + articlePage(key) +
-    '">' + articles[key].title + '</a></h3>' + date({ date: displayDate }) +
+  const headlines = spotlightSlides.map(([id], i) =>
+    '<h3' + (index === i ? '' : ' inert') + '><a href="' + articlePage(id) + '">' + articles[id].title + '</a></h3>'
+  ).join('');
+  return '<div class="spotlight-headlines">' + headlines + '</div>' + date({ date: displayDate }) +
     '<a class="read-button" href="' + articlePage(key) + '">Đọc bài viết</a>';
 }
 
@@ -175,7 +188,7 @@ function spotlightPhoto(slot) {
   const [key, asset, alt] = spotlightSlides[(slot + spotlightSlides.length) % spotlightSlides.length];
   return '<a class="spotlight-photo" style="--spotlight-slot:' + slot + '" href="' + articlePage(key) + '"' +
     (slot ? ' inert aria-hidden="true"' : ' aria-current="true"') + '>' +
-    img(asset, alt || articles[key].title, true) + '</a>';
+    img(asset, alt || articles[key].title, !slot) + '</a>';
 }
 
 function feedbackSection() {
@@ -189,21 +202,33 @@ function feedbackSection() {
     img('ministry', 'Bộ Văn hóa, Thể thao và Du lịch') + '</a></div></div>';
 }
 
-const shieldSlides = ['bao-ve-ban-quyen', featured, 'sach-dien-tu-lau', 'luat-xuat-ban'];
-function shieldSlide(active) {
-  const key = shieldSlides[active];
-  const article = articles[key];
-  return '<a class="shield-image" href="' + articlePage(key) + '">' + photo(article) + '</a>' +
-    '<div class="shield-copy"><div class="shield-caption" aria-live="polite"><h3><a href="' + articlePage(key) + '">' +
-    article.title + '</a></h3>' + (article.excerpt ? '<p>' + article.excerpt + '</p>' : '') + date(article) + '</div>' +
-    '<div class="shield-carousel"><div class="shield-thumbnails" id="shield-photos">' +
-    shieldSlides.map((_, index) => (active + index + 1) % shieldSlides.length).slice(0, -1).map((index) => {
-      const next = articles[shieldSlides[index]];
-      return '<button type="button" data-shield-index="' + index + '" aria-label="' +
-        escapeHtml(t('Xem bài ', 'Preview article ') + translate(next.title)) + '">' + photo(next) + '</button>';
-    }).join('') + '</div><button class="shield-next photo-arrow" type="button" data-shield-index="' +
-    ((active + 1) % shieldSlides.length) + '" aria-label="' + t('Bài tiếp theo', 'Next article') +
-    '" aria-controls="shield-photos"></button></div></div>';
+const shieldSlides = [
+  { key: 'bao-ve-ban-quyen' },
+  { key: featured, asset: 'digital-lock',
+    summary: t('Phát hiện và ngăn chặn việc sao chép, phát tán xuất bản phẩm điện tử trái phép trên các nền tảng số.',
+      'Detecting and preventing unauthorized copying and distribution of digital publications on online platforms.') },
+  { key: 'sach-dien-tu-lau',
+    summary: t('Vụ án tại Đà Nẵng đặt ra vấn đề bảo vệ quyền tác giả trước tình trạng kinh doanh sách điện tử lậu.',
+      'The case in Da Nang highlights the challenges of protecting authors from e-book piracy.') },
+  { key: 'luat-xuat-ban', asset: 'publishing-assembly' },
+];
+
+function shieldGallery() {
+  const captions = shieldSlides.map(({key, summary}, index) => {
+    const item = articles[key];
+    return '<div class="shield-caption"' + (index ? ' inert' : '') + '><h3><a href="' + articlePage(key) + '">' +
+      item.title + '</a></h3><p>' + (summary || item.excerpt) + '</p></div>';
+  }).join('');
+  // A second run of cards lets the last thumbnail advance without crossing the stage backwards.
+  const cards = [...shieldSlides, ...shieldSlides].map(({key, asset}) =>
+    '<a class="shield-card" href="' + articlePage(key) + '" inert>' + img(asset || articles[key].asset) +
+    '<span>' + t('Đọc bài viết', 'Read article') + ' ›</span></a>'
+  ).join('');
+  const label = t('Bài tiếp theo', 'Next article');
+  return '<div class="shield-stage"><div id="shield-cards">' + cards + '</div>' +
+    '<button type="button" class="photo-arrow shield-next" title="' + label + '" aria-label="' + label +
+    '" aria-controls="shield-cards"></button>' +
+    '</div><div class="shield-captions" aria-live="polite" aria-atomic="true">' + captions + '</div>';
 }
 
 function home() {
@@ -229,8 +254,9 @@ function home() {
     '<section class="home-hot">' + sectionHeading('Điểm nóng', 'diem-nong') + '<div class="hot-grid">' +
     card('sach-dien-tu-lau', 'overlay large') + card('sach-dien-tu-lau', 'hot-middle', 'speaker') +
     card('sach-dien-tu-lau', 'hot-last', 'speaker') + '</div></section>' +
-    '<section class="shield-section">' + sectionHeading('Lá chắn số', 'la-chan-so') + '<div class="shield-grid" data-shield>' +
-    shieldSlide(0) + '</div></section>' +
+    '<section class="shield-section">' + sectionHeading('Lá chắn số', 'la-chan-so') +
+    '<div class="shield-grid" data-shield role="group" aria-roledescription="' + t('Trình chiếu', 'Carousel') + '">' +
+    shieldGallery() + '</div></section>' +
     '<section class="expert-section" data-carousel><div class="section-heading"><h2><a href="' +
     categoryPage('goc-nhin-chuyen-gia') + '">Góc nhìn chuyên gia</a></h2></div>' +
     slideControls('Cuộn góc nhìn chuyên gia') + '<div class="expert-track" data-carousel-track>' +
@@ -268,7 +294,7 @@ function tags() {
 function category() {
   const label = sectionNames[currentSection];
   const isSpotlight = currentSection === 'tieu-diem';
-  const lead = { 'diem-nong': 'sach-dien-tu-lau', 'la-chan-so': 'bao-ve-ban-quyen',
+  const lead = { 'tieu-diem': 'luat-xuat-ban', 'diem-nong': 'sach-dien-tu-lau', 'la-chan-so': 'bao-ve-ban-quyen',
     'goc-nhin-chuyen-gia': 'luu-dinh-phuc' }[currentSection] || featured;
   document.title = label + ' | ' + siteName;
   const short = ['spotlight-brief-first', 'spotlight-brief-second'].map((asset) =>
@@ -292,7 +318,9 @@ const articleTranslations = {
   'ban-quyen-dien-tu': ['Preventing online copyright infringement of electronic publications',
     'In late September, Hanoi takes on a gentler rhythm as the weather cools and the leaves change. Around Hồ Gươm, Phan Đình Phùng and Hồ Tây, autumn brings a quieter pace to familiar parts of the capital.', 'Players and supporters celebrate at the Shopee Cup'],
   'trai-tim-do': ['Red hearts beat together in Singapore', '', 'Hanoi Police FC team photo'],
-  'luat-xuat-ban': ['Revised Publishing Law paves the way for e-books', '', 'A publishing and distribution conference'],
+  'luat-xuat-ban': ['Revised Publishing Law strengthens copyright protection in the AI era',
+    'The National Assembly has passed amendments to the Publishing Law. Key changes address responsibility for the use of artificial intelligence, copyright and related rights, and the administration of publishing.',
+    'A publishing and distribution conference'],
   'sach-dien-tu-lau': ['Da Nang prosecutes three people over pirated e-books', '', 'Law enforcement officers at a meeting'],
   'bao-ve-ban-quyen': ['How can copyright be protected online?', 'Online copyright infringement is becoming more common, taking many forms and causing a range of harms.', 'A meeting about publishing and distribution'],
   'luu-dinh-phuc': ['Lưu Đình Phúc', 'Director of the Authority of Publication and Library.', 'Lưu Đình Phúc speaking at a conference'],
@@ -378,25 +406,32 @@ function articlePageContent() {
   const item = Object.hasOwn(articles, key) ? articles[key] : null;
   if (!item) return '<section class="shell reading"><h1>Không tìm thấy bài viết</h1><a href="index.html">Về trang chủ</a></section>';
   document.title = item.title + ' | ' + siteName;
-  return '<article class="shell reading detail"><a class="back" href="' + categoryPage(item.section) + '">‹ ' +
+  const isPublishingLaw = key === 'luat-xuat-ban';
+  if (isPublishingLaw) document.body.classList.add('publishing-article');
+  const content = isPublishingLaw ? renderPublishingLawArticle(item) :
+    '<a class="back" href="' + categoryPage(item.section) + '">‹ ' +
     sectionNames[item.section] + '</a><h1>' + item.title + '</h1>' + date(item) +
     '<figure>' + photo(item, true) + '</figure>' +
-    (item.excerpt ? '<p>' + item.excerpt + '</p>' : '<p>Bài viết hiện có tiêu đề và ảnh từ bản thiết kế.</p>') + '</article>';
+    (item.excerpt ? '<p>' + item.excerpt + '</p>' : '<p>Bài viết hiện có tiêu đề và ảnh từ bản thiết kế.</p>');
+  return '<article class="' + (isPublishingLaw ? 'editorial' : 'shell reading detail') + '">' + content +
+    renderArticleComments(key, isPublishingLaw) + '</article>' + relatedArticles(key);
 }
 
 if (isLegalPage) document.body.dataset.section = currentSection;
 document.querySelector('#site-header').innerHTML = header();
 document.querySelector('#site-footer').innerHTML = footer();
-main.innerHTML = isAboutPage ? '<h1 class="sr-only">' + t('Về chúng tôi', 'About us') + '</h1>' :
+main.innerHTML = isAboutPage ? aboutPageContent() :
   isFeedbackPage ? feedbackPageContent() :
   !isCategory ? home() : params.has('q') ? search() : params.has('bai') ? articlePageContent() : category();
 document.title = document.title.split(' | ').map(translate).join(' | ');
 localize(document.body);
-setupCopyrightAssistant();
+if (!document.body.classList.contains('publishing-article')) setupCopyrightAssistant();
 wireLegalLibrary();
 wireReport();
+const comments = main.querySelector('[data-article-comments]');
+if (comments) setupArticleComments(comments);
 if (location.hash && /^#[\w-]+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
-main.classList.add('page-enter');
+
 
 const navToggle = document.querySelector('.nav-toggle');
 navToggle.addEventListener('click', () => {
@@ -418,6 +453,7 @@ if (spotlight) {
   let gesture = null;
   let suppressClick = false;
   let animation = 0;
+  let pendingStep = 0;
   const viewport = spotlight.querySelector('.spotlight-viewport');
   const track = spotlight.querySelector('.spotlight-track');
   const panels = [...track.children];
@@ -425,14 +461,25 @@ if (spotlight) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const position = (index) => (index % spotlightSlides.length + spotlightSlides.length) % spotlightSlides.length;
 
+  const mobile = matchMedia('(max-width: 760px)');
+  const headlines = current.querySelectorAll('h3');
+  const readButton = current.querySelector('.read-button');
+  const slideDate = current.querySelector('time');
+  let dragFrame = 0;
+  let pendingOffset = 0;
   let distance = panels[3].offsetLeft - panels[2].offsetLeft;
-  function paint(value, centerTilt = 1) {
+  const lastTilt = [];
+  function paint(value) {
     offset = value;
     track.style.transform = 'translate3d(' + offset + 'px, 0, 0)';
+    if (mobile.matches || !distance) return;
     panels.forEach((panel, index) => {
-      const slot = index - 2;
-      const relativePosition = slot + offset / distance;
-      const depth = Math.min(Math.abs(relativePosition), 1) * (slot === 0 ? centerTilt : 1);
+      const relativePosition = index - 2 + offset / distance;
+      // Only the two panels crossing the centre change perspective during a step.
+      const tilt = Math.max(-1, Math.min(1, relativePosition));
+      if (tilt === lastTilt[index]) return;
+      lastTilt[index] = tilt;
+      const depth = Math.abs(tilt);
       panel.style.setProperty('--spotlight-tilt', -Math.sign(relativePosition) * 50 * depth + 'deg');
       panel.style.setProperty('--spotlight-scale-x', 1 - .66 * depth);
       panel.style.setProperty('--spotlight-scale-y', 1 - .26 * depth);
@@ -452,14 +499,26 @@ if (spotlight) {
         image.src = imagesPath + asset + '.webp';
         image.alt = translate(alt || articles[key].title);
       });
-      current.innerHTML = spotlightCaption(active);
-      localize(current);
+      headlines.forEach((heading, index) => { heading.inert = index !== active; });
+      const [key, , , displayDate] = spotlightSlides[active];
+      readButton.href = localizedUrl(articlePage(key));
+      slideDate.textContent = displayDate;
+      slideDate.dateTime = displayDate.split(' ').at(-1).split('/').reverse().join('-');
     }
     paint(0);
+    if (pendingStep) {
+      const next = pendingStep;
+      pendingStep = 0;
+      moveSpotlight(next);
+    }
   }
 
-  function moveSpotlight(step, wasDragging = false) {
-    if (animation) return;
+  function moveSpotlight(step) {
+    if (gesture?.dragging) return;
+    if (animation) {
+      pendingStep = step;
+      return;
+    }
     const startOffset = offset;
     const target = -step * distance;
     if (reducedMotion.matches || Math.abs(target - startOffset) < 1) {
@@ -472,7 +531,7 @@ if (spotlight) {
     const animate = (now) => {
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - (1 - progress) ** 3;
-      paint(startOffset + (target - startOffset) * eased, wasDragging ? eased : 1);
+      paint(startOffset + (target - startOffset) * eased);
       if (progress < 1) animation = requestAnimationFrame(animate);
       else finishSlide(step);
     };
@@ -482,7 +541,7 @@ if (spotlight) {
   paint(0);
   new ResizeObserver(() => {
     distance = panels[3].offsetLeft - panels[2].offsetLeft;
-    paint(offset, gesture?.dragging ? 0 : 1);
+    paint(offset);
   }).observe(viewport);
   spotlight.querySelectorAll('button[data-step]').forEach((button) =>
     button.addEventListener('click', () => moveSpotlight(Number(button.dataset.step)))
@@ -514,7 +573,11 @@ if (spotlight) {
       viewport.setPointerCapture(event.pointerId);
       spotlight.classList.add('is-dragging');
     }
-    paint(dx, 0);
+    pendingOffset = Math.max(-2 * distance, Math.min(2 * distance, dx));
+    if (!dragFrame) dragFrame = requestAnimationFrame(() => {
+      dragFrame = 0;
+      paint(pendingOffset);
+    });
   });
   const finishGesture = (event) => {
     if (gesture?.pointerId !== event.pointerId) return;
@@ -523,9 +586,11 @@ if (spotlight) {
     gesture = null;
     spotlight.classList.remove('is-dragging');
     if (!dragging) return;
+    cancelAnimationFrame(dragFrame);
+    dragFrame = 0;
     const changeSlide = event.type === 'pointerup' && Math.abs(dx) >= Math.min(110, distance * .2);
     const steps = changeSlide ? Math.max(1, Math.min(2, Math.round(Math.abs(dx) / distance))) : 0;
-    moveSpotlight(-Math.sign(dx) * steps, true);
+    moveSpotlight(-Math.sign(dx) * steps);
   };
   viewport.addEventListener('pointerup', finishGesture);
   viewport.addEventListener('pointercancel', finishGesture);
@@ -560,47 +625,73 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
 
 const shield = document.querySelector('[data-shield]');
 if (shield) {
-  let activeShield = 0;
-  let startSwipe;
-  let ignoreShieldClick = false;
-  const showShield = (index) => {
-    activeShield = (index + shieldSlides.length) % shieldSlides.length;
-    shield.innerHTML = shieldSlide(activeShield);
-    localize(shield);
-  };
-  shield.addEventListener('click', (event) => {
-    if (ignoreShieldClick && event.detail && event.target.closest('.shield-image')) {
+  const cards = [...shield.querySelectorAll('.shield-card')];
+  const captions = shield.querySelectorAll('.shield-caption');
+  const next = shield.querySelector('.shield-next');
+  const stage = shield.querySelector('.shield-stage');
+  let active = 0;
+  let gesture;
+  let ignoreClick = false;
+
+  function showShield(index) {
+    active = Math.max(0, index);
+    const current = active % shieldSlides.length;
+    captions.forEach((caption, i) => { caption.inert = i !== current; });
+    cards.forEach((card, i) => {
+      // Keep one outgoing card and two incoming previews around the large image.
+      const slot = (i - active % cards.length + cards.length + 3) % cards.length - 3;
+      const visible = slot >= 0 && slot <= 2;
+      card.inert = !visible;
+      card.dataset.slot = slot;
+      if (!visible) return;
+      const title = translate(articles[shieldSlides[i % shieldSlides.length].key].title);
+      card.title = title;
+      card.setAttribute('aria-label', (slot ? t('Xem trước', 'Preview') : t('Đọc bài viết', 'Read article')) + ': ' + title);
+      card.setAttribute('aria-current', String(slot === 0));
+      card.setAttribute('role', slot ? 'button' : 'link');
+    });
+  }
+
+  showShield(0);
+  next.addEventListener('click', () => showShield(active + 1));
+  stage.addEventListener('click', event => {
+    const card = event.target.closest('.shield-card');
+    if (!card) return;
+    if (ignoreClick && event.detail) {
       event.preventDefault();
-      ignoreShieldClick = false;
+      ignoreClick = false;
       return;
     }
-    const button = event.target.closest('[data-shield-index]');
-    if (!button) return;
-    const keepFocus = button.matches(':focus-visible');
-    showShield(Number(button.dataset.shieldIndex));
-    if (keepFocus) shield.querySelector('.shield-next').focus({preventScroll: true});
-  });
-  shield.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || !event.target.closest('.shield-image')) return;
-    ignoreShieldClick = false;
-    if (event.pointerType === 'touch' || event.pointerType === 'pen') {
-      startSwipe = {x: event.clientX, y: event.clientY};
-    }
-  });
-  shield.addEventListener('pointercancel', () => { startSwipe = null; });
-  shield.addEventListener('pointerup', (event) => {
-    if (!startSwipe) return;
-    const dx = event.clientX - startSwipe.x;
-    const dy = event.clientY - startSwipe.y;
-    startSwipe = null;
-    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
-    ignoreShieldClick = true;
-    showShield(activeShield - Math.sign(dx));
-  });
-  shield.addEventListener('keydown', (event) => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const step = Number(card.dataset.slot);
+    if (!step || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    showShield(activeShield + (event.key === 'ArrowRight' ? 1 : -1));
-    shield.querySelector('.shield-next').focus({preventScroll: true});
+    showShield(active + step);
+  });
+  stage.addEventListener('dragstart', event => event.preventDefault());
+  stage.addEventListener('pointerdown', event => {
+    ignoreClick = false;
+    if (!event.isPrimary || event.button !== 0 || !event.target.closest('.shield-card')) return;
+    gesture = {id: event.pointerId, x: event.clientX, y: event.clientY};
+  });
+  stage.addEventListener('pointercancel', () => { gesture = null; });
+  stage.addEventListener('pointerup', event => {
+    if (gesture?.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    gesture = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+    ignoreClick = true;
+    if (dx < 0) showShield(active + 1);
+  });
+  shield.addEventListener('keydown', event => {
+    if (event.key === ' ' && event.target.matches('.shield-card[role="button"]')) {
+      event.preventDefault();
+      event.target.click();
+      return;
+    }
+    if (event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showShield(active + 1);
+    shield.querySelector('.shield-card[data-slot="0"]').focus({preventScroll: true});
   });
 }

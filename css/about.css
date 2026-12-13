@@ -1,0 +1,158 @@
+@font-face {
+  font-family: 'About Handwriting';
+  src: url('../assets/fonts/dancing-script.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+.about-page {
+  --script: 'Segoe Script', 'Brush Script MT', Georgia, serif;
+  --banner: linear-gradient(105deg, var(--deep-purple), #ba507f);
+  max-width: 1560px;
+  margin: auto;
+  padding-block: 3.6% 5%;
+  font-size: clamp(15px, 1.22vw, 19px);
+  line-height: 1.38;
+}
+.about-page h1 {
+  width: fit-content;
+  padding: .36em .72em .36em 6.3%;
+  background: var(--purple);
+  color: white;
+  box-shadow: 9px 12px 22px #24153355;
+  text-transform: uppercase;
+  font-size: clamp(25px, 2.85vw, 44px);
+  line-height: 1.2;
+}
+.about-page nav { display: grid; grid-template-columns: repeat(6, auto); gap: .7em; margin: 3.5% 1.8%; }
+.about-page nav a {
+  display: grid;
+  align-items: center;
+  text-align: center;
+  padding: .54em .36em;
+  color: var(--purple);
+  background: #faf7fb;
+  border: 1px solid;
+  border-radius: 2em;
+  font-weight: 700;
+  font-size: .91em;
+}
+.about-page nav a:is(:hover,:focus-visible) { background: var(--purple); color: white; text-decoration: none; }
+.about-section { scroll-margin-top: 1.5em; margin-top: 3.6%; }
+.about-section h2 { margin: 0 6.3% 3.6%; font-size: clamp(23px, 2.35vw, 36px); line-height: 1.2; font-weight: 800; color: var(--purple); text-transform: uppercase; }
+.about-section h2 span { color: white; -webkit-text-stroke: .04em var(--purple); }
+.about-section strong { color: var(--purple); }
+.about-section p { text-indent: 1.65em; text-align: justify; }
+.about-section p + p { margin-top: 1.25em; }
+.about-opening, .about-purpose, .about-mission { font-style: italic; }
+.about-opening { display: grid; width: 77%; margin: auto; grid-template-columns: 72fr 25fr; gap: 1.5em 3%; }
+.about-opening p:first-child::first-letter, .about-mission h3::first-letter {
+  font: italic 2.35em/.7 var(--script);
+}
+.about-opening p:first-child { text-indent: 0; }
+.about-opening p:first-child::first-letter { color: var(--purple); }
+.about-emblem { position: relative; align-self: center; margin-top: 1.9em; transform: rotate(7deg); }
+.about-emblem svg { position: absolute; left: 0; bottom: 87%; width: 100%; overflow: visible; fill: var(--purple); font: 700 29px var(--sans); }
+.about-emblem img { height: auto; filter: drop-shadow(12px 12px 6px #190b1b77); }
+.about-opening blockquote { grid-column: 1/-1; background: #eee3f4; color: var(--purple); margin: 0; padding: .95em 1.5em; border-left: 1.35em solid transparent; border-image: var(--gradient) 1; border-radius: 0 1em 1em 0; }
+.about-purpose { width: 75%; margin-inline: auto; }
+.about-purpose ul { margin: 0; padding-left: 1.65em; }
+.about-purpose li { margin-top: .22em; }
+.about-wordmark { display: flex; justify-content: center; align-items: center; margin: 0 auto 1em; color: var(--purple); text-transform: uppercase; font: 760 clamp(20px,3.6vw,56px)/1.2 var(--sans); text-shadow: 3px 6px 7px #0004; }
+.about-wordmark span:first-child { align-self: flex-start; }
+.about-wordmark b { margin: .15em .08em; font-size: 1.8em; color: #913979; }
+.about-wordmark span:last-child { align-self: flex-end; }
+.about-mission { width: 74%; margin: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4%; }
+.about-mission > div { border: 2px solid transparent; border-radius: 1.25em; background: linear-gradient(white,white) padding-box, var(--banner) border-box; padding: 1.75em 1.45em; }
+.about-mission h3 { text-align: center; font-style: normal; margin-bottom: 1.4em; color: var(--purple); text-transform: uppercase; }
+.about-mission > div:last-child, .about-message { background: var(--banner) border-box; color: white; }
+.about-mission > div:last-child h3, .about-message strong { color: inherit; }
+.about-duties { width: 86%; margin: 4em auto 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.3%; font-size: .94em; text-align: center; }
+.about-duties li { background: var(--purple); color: white; padding: 0 1em 1.8em; border-radius: 1.1em; min-height: 24em; }
+.about-duties li:nth-child(even) { position: relative; top: 5em; }
+.about-duties li:last-child { position: relative; bottom: 2em; }
+.about-duties span { display: block; margin: -.95em auto .85em; background: white; color: var(--purple); border: 2px solid; border-radius: 2em; width: 2.7em; font-weight: 750; font-size: 1.6em; }
+.about-duties h3 { margin-bottom: 1.3em; text-transform: uppercase; font-size: 1em; }
+#gia-tri { margin-top: 8em; }
+.about-values { display: grid; width: 95%; margin: auto; grid-template-columns: repeat(8, 1fr); gap: 1.4em 0; }
+.about-values div { display: flex; align-items: center; padding: .85em 1.4em; background: linear-gradient(105deg, #050525, #714777 70%, #935583); color: white; min-height: 5.7em; gap: 1.3em; }
+.about-values div:nth-child(1) { grid-area: 1/1/2/4; }
+.about-values div:nth-child(2) { grid-area: 2/2/3/5; margin-right: 5%; }
+.about-values div:nth-child(3) { grid-area: 3/4/4/7; }
+.about-values div:nth-child(4) { grid-area: 2/5/3/8; margin-left: 5%; }
+.about-values div:nth-child(5) { grid-area: 1/6/2/9; }
+.about-values dt { font: 600 1.75em/1.2 "About Handwriting", cursive; white-space: nowrap; }
+.about-values dd { margin: 0; font-size: max(.8em, 13px); }
+.about-message {
+  width: 81.25%;
+  margin: auto;
+  padding: 1.9% 8% 4.3%;
+  background: var(--header-gradient);
+  font-size: clamp(15px, 1.172vw, 18.3px);
+  container-type: inline-size;
+}
+.about-message h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4.5%;
+  font: 750 3.44cqw/1.15 var(--sans);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.about-message h3::before, .about-message h3::after {
+  content: "";
+  align-self: flex-start;
+  width: 6.5%;
+  aspect-ratio: 58 / 52;
+  background: url('../assets/images/message-quote.svg') center / contain no-repeat;
+}
+.about-message h3::after { transform: scaleX(-1); }
+.about-message span { display: inline-block; }
+:lang(en) .about-message span::first-letter { font: 500 2.6em/1 "About Handwriting", cursive; }
+.about-message i {
+  overflow: hidden;
+  color: transparent;
+  font-style: normal;
+  display: inline-block;
+  width: 2.32em;
+  height: 2.32em;
+  margin-top: .48em;
+  margin-right: -.25em;
+  vertical-align: -.12em;
+  background: url('../assets/images/message-b.svg') center / contain no-repeat;
+}
+.about-message span + span i { background-image: url('../assets/images/message-k.svg'); margin-right: .24em; }
+:lang(en) .about-message h3 { font-size: 3.05cqw; }
+@media (max-width: 1140px) {
+  .about-page nav { grid-template-columns: repeat(3, 1fr); }
+  .about-opening, .about-purpose, .about-mission, .about-duties, .about-message { width: 88%; }
+  .about-duties { grid-template-columns: repeat(6, 1fr); gap: 3em 1em; }
+  .about-duties li { grid-column: span 2; min-height: 0; }
+  .about-duties li:nth-child(even), .about-duties li:last-child { position: static; }
+  .about-duties li:nth-child(4) { grid-column: 2 / span 2; }
+  #gia-tri { margin-top: 3em; }
+  .about-values { width: 88%; grid-template-columns: 1fr 1fr; gap: 1em; }
+  .about-values div:nth-child(n) { grid-area: auto; margin: 0; flex-direction: column; gap: .6em; text-align: center; }
+  .about-values div:last-child { grid-column: 1/-1; }
+}
+@media (max-width: 760px) {
+  .about-page { padding-block: 28px 40px; line-height: 1.55; }
+  .about-page nav { grid-template-columns: 1fr 1fr; margin: 26px 16px; gap: 8px; }
+  .about-page nav a { min-height: 44px; font-size: 13px; }
+  .about-section, #gia-tri { margin-top: 36px; }
+  .about-section h2 { margin: 0 16px 22px; text-wrap: balance; }
+  .about-section p { text-align: left; text-indent: 0; }
+  .about-opening, .about-purpose, .about-mission, .about-duties, .about-values, .about-message { width: var(--shell); }
+  .about-opening, .about-mission, .about-duties, .about-values { grid-template-columns: 1fr; }
+  .about-emblem { width: min(60%, 200px); margin: 2.5em auto 0; }
+  .about-opening blockquote { border-left-width: 10px; padding: 1em; }
+  .about-wordmark { flex-wrap: wrap; text-align: center; }
+  .about-mission { gap: 18px; }
+  .about-duties li:nth-child(n) { grid-column: auto; padding-inline: 1.5em; }
+  .about-duties h3 { margin-bottom: .65em; }
+  .about-message { padding: 28px 20px; }
+  .about-message h3, :lang(en) .about-message h3 { position: relative; flex-direction: column; align-items: center; font-size: min(4.7cqw, 24px); margin-bottom: 22px; }
+  .about-message h3::before, .about-message h3::after { position: absolute; top: 0; width: 8%; }
+  .about-message h3::after { right: 0; }
+  .about-message span + span { margin-top: .45em; }
+}

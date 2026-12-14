@@ -1,0 +1,3 @@
+Các bản đọc tiếng Việt được tổng hợp cục bộ bằng Piper với [vi_VN-vais1000-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium). Mô hình sử dụng [VAIS-1000 Vietnamese Speech Synthesis Corpus](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Bản đọc chuẩn hóa số và ngày tháng, bỏ phần giới thiệu lặp và được mã hóa MP3 đơn kênh 64 kbps.
+
+Mỗi tệp dùng tên khóa bài viết. Khi thay bài, cập nhật cả MP3 và 12 ký tự đầu của SHA-256 trong `js/article-audio.js` theo chuỗi UTF-8 `parts.join(' ')`. Nếu nội dung khác, trình phát chuyển sang giọng thiết bị.

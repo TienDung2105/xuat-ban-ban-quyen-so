@@ -1,51 +1,3 @@
-const publishingLinks = {
-  source: 'https://baochinhphu.vn/luat-xuat-ban-sua-doi-thiet-lap-co-che-kiem-soat-nhieu-lop-voi-nhom-tac-pham-tai-lieu-co-yeu-cau-quan-ly-cao-102260824121832431.htm',
-};
-
-const vietnamesePublishingStory = {
-  "intro": [
-    "Sáng 24/08/2026, với 472/475 đại biểu tham gia biểu quyết tán thành, Quốc hội đã thông qua Luật sửa đổi, bổ sung một số điều của Luật Xuất bản.",
-    "Trước khi biểu quyết, Bộ trưởng Bộ Văn hóa, Thể thao và Du lịch Lâm Thị Phương Thanh đã trình bày Báo cáo tiếp thu, giải trình và chỉnh lý dự thảo Luật; trong đó làm rõ những nội dung đổi mới về cơ chế quản lý, chính sách phát triển và trách nhiệm của các chủ thể tham gia hoạt động xuất bản.",
-    "Sau hơn 13 năm thi hành, việc sửa đổi Luật Xuất bản được xác định là cần thiết nhằm giải quyết những khó khăn, bất cập trong thực tiễn, đồng thời đáp ứng yêu cầu phát triển của ngành trước những thay đổi nhanh chóng của khoa học và công nghệ."
-  ],
-  "sections": [
-    {
-      "title": "Đưa AI và bảo vệ bản quyền vào trọng tâm quản lý xuất bản",
-      "paragraphs": [
-        "Trước sự phát triển nhanh chóng của môi trường số, Luật Xuất bản sửa đổi đã bổ sung quy định về trách nhiệm của tổ chức, cá nhân khi ứng dụng AI trong hoạt động xuất bản.",
-        "Cùng với đó, Luật tăng cường bảo vệ quyền tác giả, quyền liên quan trên môi trường số, bảo đảm sự thống nhất, đồng bộ giữa pháp luật về xuất bản và pháp luật về sở hữu trí tuệ.",
-        "Đây là những nội dung đáng chú ý trong bối cảnh AI ngày càng có khả năng tham gia vào nhiều công đoạn của quá trình làm sách, từ sáng tạo nội dung, dịch thuật, biên tập đến thiết kế và phát triển xuất bản phẩm điện tử.",
-        "Các quy định mới hướng tới tạo cơ sở pháp lý thúc đẩy đổi mới sáng tạo, đa dạng hóa sản phẩm và phương thức khai thác giá trị tác phẩm, từng bước hình thành hệ sinh thái xuất bản hiện đại.",
-        "Đối với các cơ sở cung cấp dịch vụ trung gian, nền tảng số và tổ chức nước ngoài cung cấp dịch vụ cho người dùng tại Việt Nam, Luật cũng đặt ra yêu cầu thực hiện định danh, lưu giữ dữ liệu, có đại diện pháp lý và ngăn chặn, gỡ bỏ thông tin vi phạm theo yêu cầu của cơ quan quản lý nhà nước.",
-        "Việc mở rộng trách nhiệm tới các chủ thể cung cấp dịch vụ trên môi trường số có ý nghĩa thiết thực đối với công tác bảo vệ bản quyền, đặc biệt khi sách điện tử, sách nói và các xuất bản phẩm số ngày càng được phân phối qua nhiều nền tảng khác nhau."
-      ]
-    },
-    {
-      "title": "Đổi mới phương thức quản lý trên nền tảng công nghệ số",
-      "paragraphs": [
-        "Luật Xuất bản sửa đổi thể hiện sự chuyển đổi trong tư duy quản lý, từ tiền kiểm sang quản lý theo tiêu chuẩn, điều kiện minh bạch và hậu kiểm dựa trên hạ tầng dữ liệu số.",
-        "Đáng chú ý, Luật tiếp tục giữ vững nguyên tắc Nhà nước không kiểm duyệt tác phẩm trước khi xuất bản, đồng thời thiết lập cơ chế kiểm soát nhiều lớp đối với những nhóm tác phẩm, tài liệu có yêu cầu quản lý cao như lịch sử cách mạng, chủ quyền, an ninh quốc gia, lãnh tụ và anh hùng dân tộc.",
-        "Đối với những nhóm tác phẩm, tài liệu này, nhà xuất bản tổ chức thẩm định bản thảo trước khi đăng ký kế hoạch xuất bản; cơ quan chủ quản xem xét, đánh giá kết quả và phê duyệt kế hoạch.",
-        "Sau khi nộp lưu chiểu, Bộ Văn hóa, Thể thao và Du lịch tổ chức thẩm định và cho ý kiến trước khi phát hành, trừ những trường hợp được miễn theo quy định của Chính phủ.",
-        "Cơ chế này nhằm tăng cường khả năng phòng ngừa, kiểm soát rủi ro đối với các nội dung đặc thù, song không làm thay đổi quyền quyết định xuất bản và trách nhiệm pháp lý cuối cùng của nhà xuất bản.",
-        "Bên cạnh đó, Luật đẩy mạnh ứng dụng công nghệ trong công tác quản lý thông qua việc triển khai hệ thống lưu chiểu điện tử tập trung. Nhà xuất bản thực hiện nộp lưu chiểu tệp điện tử chậm nhất 10 ngày trước khi phát hành.",
-        "Nhiều thủ tục hành chính và khâu trung gian trong hoạt động xuất bản, nhập khẩu xuất bản phẩm cũng được cắt giảm, góp phần nâng cao tính chủ động của các đơn vị trong ngành."
-      ]
-    },
-    {
-      "title": "Tạo động lực phát triển hệ sinh thái xuất bản hiện đại",
-      "paragraphs": [
-        "Một điểm mới khác của Luật Xuất bản sửa đổi là xác định hoạt động xuất bản vừa thuộc lĩnh vực văn hóa, tư tưởng, vừa là ngành kinh tế - công nghệ, bộ phận của công nghiệp văn hóa và hạ tầng tri thức quốc gia.",
-        "Trên cơ sở đó, Nhà nước ưu tiên đầu tư hệ thống thông tin, cơ sở dữ liệu chuyên ngành, phát triển xuất bản điện tử và ứng dụng AI; đồng thời triển khai các chính sách hỗ trợ bản quyền, dịch thuật và phát triển văn hóa đọc.",
-        "Luật cũng định hướng xây dựng các cơ quan xuất bản, truyền thông chủ lực quốc gia và hình thành những tập đoàn xuất bản - truyền thông đa nền tảng, đa sản phẩm.",
-        "Những thay đổi này cho thấy định hướng phát triển ngành xuất bản đang từng bước mở rộng từ sản xuất, phát hành xuất bản phẩm truyền thống sang xây dựng hệ sinh thái nội dung gắn với công nghệ và khai thác tài sản trí tuệ.",
-        "Luật Xuất bản sửa đổi có hiệu lực thi hành từ ngày 01/03/2027; riêng quy định về in xuất khẩu xuất bản phẩm tại khoản 21 Điều 1 có hiệu lực từ ngày 01/01/2029.",
-        "Việc hoàn thiện hành lang pháp lý được kỳ vọng tạo thêm động lực chuyển đổi số cho ngành xuất bản, đồng thời bảo đảm quyền và lợi ích hợp pháp của các chủ thể sáng tạo trong quá trình sản xuất, phân phối và khai thác nội dung."
-      ]
-    }
-  ]
-};
-
 const englishPublishingStory = {
   intro: [
     'On 24 August 2026, 472 of the 475 National Assembly deputies who took part in the vote supported the amendments to the Publishing Law. Before the vote, Minister of Culture, Sports and Tourism Lâm Thị Phương Thanh presented the report on feedback and revisions to the draft.',
@@ -81,21 +33,38 @@ const englishPublishingStory = {
   ],
 };
 
-function renderPublishingLawArticle(item) {
-  const story = t(vietnamesePublishingStory, englishPublishingStory);
-  const paragraphs = (items) => items.map((text) => '<p>' + escapeHtml(text) + '</p>').join('');
-  const opening = '<p class="editorial-lead">' + item.excerpt + '</p>' + paragraphs(story.intro);
-  return '<header><h1>' + item.title + '</h1><div class="editorial-meta"><a href="' +
-    categoryPage(item.section) + '">' + sectionNames[item.section] + '</a>' + date(item) + '</div></header>' +
-    '<div class="editorial-copy">' + opening +
-    '<figure><img src="assets/images/publishing-assembly.webp" width="1000" height="686" alt="' +
-    t('Bộ trưởng Lâm Thị Phương Thanh phát biểu trước Quốc hội', 'Minister Lâm Thị Phương Thanh addresses the National Assembly') +
-    '"><figcaption>' + t('Bộ trưởng Lâm Thị Phương Thanh trình bày Báo cáo tiếp thu, giải trình và chỉnh lý dự thảo Luật.', 'Minister Lâm Thị Phương Thanh presents the report on feedback and revisions to the bill.') +
-    '<br><a href="' + publishingLinks.source + '">(' + t('Nguồn: Báo Chính phủ', 'Photo: Báo Chính phủ') + ')</a></figcaption></figure>' + opening +
-    story.sections.map(({title, paragraphs: body}) => '<section><h2>' + title + '</h2>' + paragraphs(body) + '</section>').join('') +
-    '<p class="editorial-byline">' + t('Thực hiện: Thu Phương', 'By Thu Phương') + '</p></div>' +
+function renderBlock(block) {
+  if (typeof block === 'string') {
+    const text = escapeHtml(block);
+    return '<p>' + (block.startsWith('Phóng viên:') ? '<strong>' + text + '</strong>' : text) + '</p>';
+  }
+  if (block.heading) return '<h2>' + escapeHtml(block.heading) + '</h2>';
+  if (block.image) {
+    const path = imagesPath + block.image + '.webp';
+    return '<figure><a href="' + path + '" target="_blank" rel="noopener">' + img(block.image, block.caption) +
+      '</a><figcaption>' + escapeHtml(block.caption) + '</figcaption></figure>';
+  }
+  return '<table>' + block.table.map((row, i) => {
+    const cell = i ? 'td' : 'th';
+    return '<tr>' + row.map(value => '<' + cell + '>' + escapeHtml(value) + '</' + cell + '>').join('') + '</tr>';
+  }).join('') + '</table>';
+}
+
+function renderArticle(item, key) {
+  let blocks = item.body;
+  if (isEnglish && key === 'luat-xuat-ban') {
+    blocks = [...englishPublishingStory.intro, {image: item.asset, caption: 'Minister Lâm Thị Phương Thanh addresses the National Assembly.'},
+      ...englishPublishingStory.sections.flatMap(section => [{heading: section.title}, ...section.paragraphs])];
+  }
+  const references = (item.refs || []).map(url => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+    (key === 'sach-lau-tren-san' ? t('Xem video trên Facebook', 'Watch on Facebook') : new URL(url).hostname) + '</a>');
+  return '<header><h1>' + escapeHtml(item.title) + '</h1><div class="editorial-meta"><a href="' +
+    categoryPage(item.section) + '">' + sectionNames[item.section] + '</a>' + credit(item) + '</div></header>' +
+    '<div class="editorial-copy"><p class="editorial-lead">' + escapeHtml(item.excerpt) + '</p>' +
+    blocks.map(renderBlock).join('') +
+    (references.length ? '<p class="editorial-source">' + references.join(' · ') + '</p>' : '') + '</div>' +
     '<section class="editorial-keywords"><h2>' + t('Từ khóa', 'Keywords') + '</h2><ul>' +
-    item.tags.map((tag) => '<li><a href="' + searchPage('#' + tag) + '">#' + tag + '</a></li>').join('') + '</ul></section>';
+    item.tags.map(tag => '<li><a href="' + searchPage('#' + tag) + '">#' + escapeHtml(tag) + '</a></li>').join('') + '</ul></section>';
 }
 
 function renderArticleComments(key, showExample) {
@@ -219,10 +188,6 @@ function setupArticleComments(container) {
 }
 
 function relatedArticles(key) {
-  if (key === 'luat-xuat-ban') {
-    return '<section class="shell related-articles"><h2>' + t('Bạn có thể quan tâm', 'You may also like') +
-      '</h2><div>' + card(team).repeat(6) + '</div></section>';
-  }
   const current = articles[key];
   const keys = Object.keys(articles).filter(id => id !== key);
   keys.sort((a, b) => Number(articles[b].section === current.section) - Number(articles[a].section === current.section));

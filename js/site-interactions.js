@@ -164,16 +164,92 @@ function referenceLink(source) {
   return '<a class="tool-link" href="' + source + '" target="_blank" rel="noopener noreferrer">' + t('Xem nguồn', 'View source') + '</a>';
 }
 
+// Leave empty to use only the built-in knowledge. Store API keys on the Worker.
+const copyrightAssistantEndpoint = '';
+
+// Editorial answers link to the article they summarize, separately from official FAQ sources.
+const articleTopics = [
+  ['drm', ['drm', 'quản lý quyền kỹ thuật số', 'digital rights management']],
+  ['watermark', ['watermark', 'thủy vân', 'dấu chìm', 'hình mờ', 'truy vết']],
+  ['blockchain', ['blockchain', 'chuỗi khối'],
+    'Blockchain có thể ghi lại thời điểm đăng ký thông tin và lịch sử giao dịch quyền. Bản ghi này hỗ trợ đối chiếu nguồn gốc, nhưng tự nó không ngăn được việc sao chép tệp.'],
+  ['bia-sach-ai', ['bìa sách do ai', 'bìa sách bằng ai', 'bìa sách', 'bìa ai', 'ai làm bìa', 'ai tạo bìa', 'book cover'],
+    'Khi dùng AI tạo bìa, hãy kiểm tra điều khoản sử dụng thương mại của công cụ, rà soát hình ảnh có thể trùng với tác phẩm khác và lưu bản nháp cùng các bước chỉnh sửa.'],
+  ['giong-doc-ai', ['sách nói', 'giọng đọc', 'giọng nói', 'giọng ai', 'sách nói ai', 'ai đọc sách', 'sách nói dùng ai', 'ai voice'],
+    'Với sách nói dùng giọng nhân tạo, cần xem riêng quyền khai thác tác phẩm gốc, điều khoản sử dụng giọng đọc của công cụ AI và quyền đối với bản ghi âm.'],
+  ['du-lieu-ai', ['huấn luyện', 'dữ liệu ai', 'training data', 'đào tạo ai'],
+    'Bài viết phân biệt việc mua sách để đọc với việc dùng nội dung sách làm dữ liệu huấn luyện AI. Những điểm cần kiểm tra gồm nguồn dữ liệu, mục đích sử dụng và việc chủ thể quyền có bảo lưu quyền sử dụng hay không.'],
+  ['ai-viet-sach', ['ai viết', 'ai sáng tác', 'sách do ai viết', 'viết bằng ai', 'viết sách bằng ai', 'tác giả ai', 'chatgpt', 'ai là tác giả'],
+    'Khi AI hỗ trợ viết sách, cần xác định phần sáng tạo trực tiếp của con người. Chỉ nhập câu lệnh chưa cho thấy người dùng đã sáng tạo phần nào. Bản thảo và lịch sử biên tập giúp làm rõ đóng góp đó.'],
+  ['vilib', ['vilib', 'mượn sách điện tử', 'thư viện số việt nam'],
+    'Theo mô hình ViLIB được giới thiệu trong bài, tác giả giữ bản quyền và được hưởng 25% từ mỗi lượt mượn sách có phí.'],
+  ['tac-pham-mien-phi', ['miễn phí', 'ghi nguồn', 'trích dẫn', 'đăng lại', 'xin phép', 'free online'],
+    'Đọc miễn phí và được phép đăng lại là hai việc khác nhau. Ghi nguồn không tự thay thế việc xin phép. Hãy xem giấy phép, phạm vi sử dụng và ngoại lệ có thể áp dụng.'],
+  ['luat-su-giai-dap', ['nhóm kín', 'scan sách', 'chia sẻ ebook', 'chia sẻ pdf', 'chia sẻ sách', 'photo sách', 'phi thương mại'],
+    'Theo luật sư trong bài, chia sẻ toàn bộ sách trong nhóm kín hoặc không thu tiền chưa đủ để kết luận việc chia sẻ được phép. Cần xem phạm vi cấp phép và ngoại lệ áp dụng.'],
+  ['luat-su-giai-dap', ['bị đăng', 'bị sao chép', 'gỡ sách', 'bị phát tán', 'thu thập chứng cứ'],
+    'Hãy lưu đường dẫn, ảnh chụp, thời điểm phát hiện, thông tin tài khoản đăng tải và tài liệu chứng minh quyền. Sau đó, chủ thể quyền có thể yêu cầu người đăng hoặc nền tảng gỡ nội dung.'],
+  ['khung-tien-ban-quyen', ['tiền bản quyền', 'nhuận bút', 'tỷ lệ bản quyền', 'royalties'],
+    'Bài viết có bảng tỷ lệ theo 14 thể loại sách và hướng dẫn cách tính riêng cho sách in và sách điện tử. Hãy đối chiếu loại sách và hình thức khai thác trước khi chọn tỷ lệ.'],
+  ['phan-chia-quyen', ['phân chia', 'quyền sở hữu', 'hợp đồng', 'ai sở hữu', 'bản quyền thuộc về ai']],
+  ['phat-hanh-ebook', ['phát hành sách điện tử', 'phát hành ebook', 'phát hành sách số'],
+    'Bài viết hướng dẫn kiểm tra quyền phát hành bản điện tử, điều kiện của đơn vị phát hành, quy trình quản lý nội dung và nghĩa vụ lưu chiểu.'],
+  ['cong-cu-tim-kiem', ['copyscape', 'google alerts', 'tìm nội dung', 'phát hiện sao chép'],
+    'Bạn có thể dùng Copyscape để tìm nội dung trùng lặp và Google Alerts để theo dõi cụm từ đặc trưng. Hãy đối chiếu kết quả với bản gốc trước khi đề nghị gỡ bỏ.'],
+  ['de-xuat-phat-ebook', ['phạt 20 triệu khi chia sẻ ebook', '20 triệu', 'phạt chia sẻ ebook'], 'Bài viết đề cập đến một đề xuất xử phạt. Không nên dùng con số trong tiêu đề làm mức phạt áp dụng cho một vụ việc cụ thể.'],
+];
+
+function exactFaq(query) {
+  const text = normalize(query).replace(/\?$/, '');
+  return copyrightFaq.find(({question}) => normalize(t(...question)).replace(/\?$/, '') === text);
+}
+
+function articleAnswer(query) {
+  const clean = value => normalize(value).replace(/[^a-z0-9]+/g, ' ').trim();
+  const text = ' ' + clean(query) + ' ';
+  const titleMatch = Object.entries(articles).find(([, article]) => clean(article.title) === text.trim());
+  let best = 0;
+  let result;
+  function consider(key, phrase, summary) {
+    if (titleMatch && titleMatch[0] !== key) return;
+    const term = clean(phrase);
+    if (term.length > best && text.includes(' ' + term + ' ')) {
+      best = term.length;
+      result = {key, summary: summary || articles[key].excerpt};
+    }
+  }
+  for (const [key, phrases, summary] of articleTopics) {
+    for (const phrase of phrases) consider(key, phrase, summary);
+  }
+  if (!result && titleMatch) return {key: titleMatch[0], summary: titleMatch[1].excerpt};
+  if (!result) {
+    const words = new Set(text.trim().split(' ').filter(word => word.length > 1));
+    const common = new Set('ban quyen xuat pham sach cua trong la gi co khong cho va ve toi the nao duoc mot ai'.split(' '));
+    for (const [key, item] of Object.entries(articles)) {
+      const terms = new Set(clean(item.title).split(' '));
+      const hits = [...words].filter(word => !common.has(word) && terms.has(word));
+      if (hits.length >= 2 && hits.length > best) {
+        best = hits.length;
+        result = {key, summary: item.excerpt};
+      }
+    }
+  }
+  return result;
+}
+
 function setupCopyrightAssistant() {
   const label = t('Trợ lý bản quyền', 'Copyright assistant');
   const prompt = t('Nhập câu hỏi về bản quyền', 'Enter a copyright question');
+  const endpoint = copyrightAssistantEndpoint;
   document.body.insertAdjacentHTML('beforeend', '<div class="copyright-assistant"><section id="copyright-chat" class="copyright-chat" aria-labelledby="chat-title" hidden>' +
     '<header><h2 id="chat-title">' + label + '</h2><button type="button" data-close-chat aria-label="' + t('Đóng', 'Close') +
     '">×</button></header><div class="chat-log" role="log" aria-live="polite"><p class="chat-answer">' +
     t('Xin chào! Bạn cần tìm thông tin gì về bản quyền?', 'Hello! What would you like to know about copyright?') +
-    '</p><div class="chat-prompts">' + [3, 4, 5].map((index) => '<button type="button" data-question="' + index + '">' +
+    '</p><div class="chat-prompts">' + (isEnglish ? '' : ['DRM là gì?', 'AI viết sách, ai là tác giả?']
+      .map(question => '<button type="button" data-question="article">' + question + '</button>').join('')) + [3, 4, 5].map((index) => '<button type="button" data-question="' + index + '">' +
       t(...copyrightFaq[index].question) + '</button>').join('') + '</div></div><p class="chat-note">' +
     t('Thông tin tham khảo, không phải tư vấn pháp lý chính thức.', 'For general information only. This is not official legal advice.') +
+    (endpoint ? ' ' + t('Câu hỏi được gửi đến OpenAI. Vui lòng tránh nhập thông tin cá nhân.', 'Questions are sent to OpenAI. Please avoid entering personal information.') : '') +
     '</p><form><label for="chat-input" class="sr-only">' + prompt +
     '</label><input id="chat-input" maxlength="300" required placeholder="' + prompt +
     '"><button type="submit">' + t('Gửi', 'Send') + '</button></form></section>' +
@@ -184,22 +260,116 @@ function setupCopyrightAssistant() {
   const toggle = document.querySelector('.assistant-toggle');
   const input = panel.querySelector('input');
   const log = panel.querySelector('.chat-log');
+  const buttons = [...panel.querySelectorAll('[data-question], button[type="submit"]')];
+  let pending = false;
   const show = (open) => {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     (open ? input : toggle).focus();
   };
-  function answer(question, entry) {
-    const message = document.createElement('p');
-    message.className = 'chat-question';
-    message.textContent = question;
-    log.append(message);
-    log.insertAdjacentHTML('beforeend', '<p class="chat-answer">' + (entry
+  function faqAnswer(entry, question) {
+    const match = articleAnswer(question);
+    if (match && !exactFaq(question)) {
+      log.insertAdjacentHTML('beforeend', '<p class="chat-answer">' +
+        t('Theo bài viết trên trang: ', 'From our Vietnamese articles: ') + escapeHtml(match.summary) +
+        '<br><a class="tool-link" href="' + localizedUrl(articlePage(match.key)) + '">' +
+        escapeHtml(articles[match.key].title) + '</a></p>');
+      return;
+    }
+    log.insertAdjacentHTML('beforeend', '<p class="chat-answer">' + t('Từ mục hỏi đáp: ', 'From the FAQ: ') + (entry
       ? t(...entry.answer) + ' ' + referenceLink(entry.source)
       : t('Tôi chưa có câu trả lời phù hợp. Bạn có thể chọn một câu hỏi gợi ý hoặc xem trang ',
           'I could not find a matching answer. Try a suggested question or visit ') + '<a class="tool-link" href="' +
         localizedUrl('phan-anh-hoi-dap.html#hoi-dap') + '">' + t('Câu hỏi thường gặp', 'Frequently asked questions') + '</a>.') + '</p>');
+  }
+  function displayCitedAnswer(result) {
+    const sources = new Map(result.sources.filter(({url}) => typeof url === 'string' && url.startsWith('https://'))
+      .map((source) => [source.id, source]));
+    if (!sources.size) return false;
+    const answer = document.createElement('div');
+    answer.className = 'chat-answer chat-ai-answer';
+    for (const passage of result.passages) {
+      const paragraph = document.createElement('p');
+      for (const part of passage) {
+        if (typeof part.text !== 'string') continue;
+        paragraph.append(part.text);
+        const source = sources.get(part.ref);
+        if (!source) continue;
+        const link = document.createElement('a');
+        link.className = 'tool-link chat-citation';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.href = source.url;
+        link.textContent = '[' + source.id + ']';
+        link.title = source.title;
+        link.setAttribute('aria-label', t('Nguồn ', 'Source ') + source.id + ' · ' + source.title);
+        paragraph.append(' ', link);
+      }
+      answer.append(paragraph);
+    }
+    if (!answer.querySelector('a') || !answer.textContent.trim()) return false;
+    const list = document.createElement('ol');
+    list.className = 'chat-sources';
+    for (const source of sources.values()) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'tool-link';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.href = source.url;
+      link.textContent = source.title;
+      item.append(link);
+      list.append(item);
+    }
+    answer.append(list);
+    log.append(answer);
+    return true;
+  }
+  async function answer(question, entry) {
+    if (pending) return;
+    const message = document.createElement('p');
+    message.className = 'chat-question';
+    message.textContent = question;
+    log.append(message);
+    if (!endpoint) {
+      faqAnswer(entry, question);
+      log.scrollTop = log.scrollHeight;
+      return;
+    }
+
+    const status = document.createElement('p');
+    status.className = 'chat-answer';
+    status.textContent = t('Đang tra văn bản pháp luật…', 'Searching official legal sources…');
+    log.append(status);
     log.scrollTop = log.scrollHeight;
+    pending = true;
+    buttons.forEach((button) => { button.disabled = true; });
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({question, language: t('vi', 'en')}),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (response.status === 429) {
+        status.textContent = t('Đã đến giới hạn tra cứu. Hãy thử lại sau một phút.', 'Search limit reached. Try again in a minute.');
+      } else if (!response.ok) {
+        throw new Error('Assistant unavailable');
+      } else if (displayCitedAnswer(await response.json())) {
+        status.remove();
+        return;
+      } else {
+        status.textContent = t('Chưa tìm được văn bản chính thức đủ để trả lời câu hỏi này.', 'I could not find enough evidence in official legal documents to answer this question.');
+      }
+      faqAnswer(entry, question);
+    } catch {
+      status.textContent = t('Hiện chưa thể kết nối trợ lý AI.', 'The AI assistant is currently unavailable.');
+      faqAnswer(entry, question);
+    } finally {
+      pending = false;
+      buttons.forEach((button) => { button.disabled = false; });
+      log.scrollTop = log.scrollHeight;
+    }
   }
   toggle.addEventListener('click', () => show(panel.hidden));
   panel.querySelector('[data-close-chat]').addEventListener('click', () => show(false));
@@ -211,9 +381,9 @@ function setupCopyrightAssistant() {
   panel.querySelector('form').addEventListener('submit', (event) => {
     event.preventDefault();
     const query = input.value.trim();
-    if (!query) return;
+    if (!query || pending) return;
     const text = normalize(query);
-    const exact = copyrightFaq.find(({question}) => normalize(t(...question)).replace(/\?$/, '') === text.replace(/\?$/, ''));
+    const exact = exactFaq(query);
     const matches = copyrightFaq.map((entry) => ({
       entry,
       score: Math.max(0, ...entry.keywords.filter((word) => text.includes(normalize(word))).map((word) => word.length)),

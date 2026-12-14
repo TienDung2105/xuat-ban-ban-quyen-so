@@ -28,46 +28,7 @@ const sections = [
 const sectionNames = Object.fromEntries(sections);
 const requestedSection = params.get('muc');
 const currentSection = Object.hasOwn(sectionNames, requestedSection) ? requestedSection : 'tieu-diem';
-const articleDate = '18:00 08/10/2026';
-const articles = {
-  'ban-quyen-dien-tu': {
-    title: 'Ngăn chặn xâm phạm bản quyền xuất bản phẩm điện tử trên không gian mạng',
-    asset: 'football-cup', alt: 'Cầu thủ và cổ động viên ăn mừng tại Shopee Cup', date: articleDate,
-    excerpt: 'Hà Nội những ngày cuối tháng 9 mang một diện mạo dịu dàng hơn khi tiết trời chuyển mát, hàng cây thay lá và những thức quà đặc trưng lần lượt xuất hiện trên phố. Từ Hồ Gươm, Phan Đình Phùng đến Hồ Tây, mùa thu khiến những không gian quen thuộc của Thủ đô trở nên chậm rãi và giàu sức gợi.',
-    section: 'tieu-diem', tags: ['Bản quyền', 'Xuất bản điện tử'],
-  },
-  'trai-tim-do': {
-    title: 'Những trái tim đỏ chung nhịp đập tại đảo quốc sư tử',
-    asset: 'football-team', alt: 'Đội bóng Công an Hà Nội chụp ảnh tập thể', date: articleDate,
-    section: 'tieu-diem', tags: ['Bùi Hoàng Việt Anh'],
-  },
-  'luat-xuat-ban': {
-    title: 'Luật Xuất bản sửa đổi tăng cường bảo vệ bản quyền trong kỷ nguyên AI',
-    excerpt: 'Vừa qua, Quốc hội đã thông qua Luật sửa đổi, bổ sung một số điều của Luật Xuất bản với nhiều nội dung đáng chú ý về trách nhiệm khi ứng dụng trí tuệ nhân tạo (AI), bảo vệ quyền tác giả, quyền liên quan và đổi mới phương thức quản lý.',
-    asset: 'publishing', alt: 'Hội nghị của Cục Xuất bản, In và Phát hành', date: articleDate,
-    section: 'tieu-diem', tags: ['LuatXuatBan', 'BanQuyenSo', 'AITrongXuatBan', 'XuatBanDienTu', 'QuyenTacGia'],
-  },
-  'sach-dien-tu-lau': {
-    title: 'Đà Nẵng khởi tố 3 đối tượng kinh doanh sách điện tử lậu',
-    asset: 'enforcement', alt: 'Buổi làm việc của lực lượng công an', date: '07/12/2026',
-    section: 'diem-nong', tags: ['Sách điện tử'],
-  },
-  'bao-ve-ban-quyen': {
-    title: 'Làm thế nào để bảo vệ bản quyền trên không gian mạng?',
-    asset: 'publishing', alt: 'Buổi họp về xuất bản và phát hành', date: '07/12/2026',
-    excerpt: 'Vi phạm bản quyền trên không gian mạng đang ngày càng phổ biến với nhiều hình thức, gây ra nhiều hệ lụy khác nhau.',
-    section: 'la-chan-so', tags: ['Bản quyền', 'Không gian mạng'],
-  },
-  'luu-dinh-phuc': {
-    title: 'Ông Lưu Đình Phúc',
-    asset: 'speaker', alt: 'Ông Lưu Đình Phúc phát biểu tại hội nghị', date: '06/12/2026',
-    excerpt: 'Cục trưởng Cục Xuất bản và Thư viện.',
-    section: 'goc-nhin-chuyen-gia', tags: ['Xuất bản'],
-  },
-};
-
-const featured = 'ban-quyen-dien-tu';
-const team = 'trai-tim-do';
+const sectionKeys = section => Object.keys(articles).filter(key => articles[key].section === section);
 const categoryPage = (key) => 'chuyen-muc.html?muc=' + encodeURIComponent(key);
 const articlePage = (key) => 'chuyen-muc.html?bai=' + encodeURIComponent(key);
 const searchPage = (query) => 'chuyen-muc.html?q=' + encodeURIComponent(query);
@@ -90,16 +51,12 @@ const img = (asset, alt = '', eager = false) =>
   '<img src="' + imagesPath + asset + '.webp" alt="' + escapeHtml(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"' +
     (photoSizes[asset] ? ' width="' + photoSizes[asset][0] + '" height="' + photoSizes[asset][1] + '"' : '') + '>';
 const photo = (article, eager = false) => img(article.asset, article.alt, eager);
-const date = (article) => {
-  const [day, month, year] = article.date.split(' ').at(-1).split('/');
-  return '<time datetime="' + year + '-' + month + '-' + day + '">' + article.date + '</time>';
-};
+const credit = item => item.author ? '<span class="story-author">' + escapeHtml(item.author) + '</span>' : '';
 const isCategory = document.body.dataset.page === 'category';
 const isAboutPage = document.body.dataset.page === 'about';
 const isFeedbackPage = document.body.dataset.page === 'feedback';
 const isSectionPage = isCategory && !params.has('q') && !params.has('bai');
 const isLegalPage = isSectionPage && currentSection === 'hanh-lang-phap-ly';
-const featuredArticle = articles[featured];
 const brand = () => '<a class="brand" href="index.html" aria-label="' + siteName + ' – Trang chủ">' +
   img('logo', '', true) + '<span><strong>' + siteName + '</strong><small>' + agency + '</small></span></a>';
 
@@ -160,7 +117,7 @@ function card(key, style = '', asset) {
   const item = articles[key];
   return '<article class="story-card ' + style + '"><a class="story-link" href="' + articlePage(key) + '">' +
     '<div class="story-image">' + (asset ? img(asset, '') : photo(item)) + '</div>' +
-    '<div class="story-copy"><h3>' + item.title + '</h3>' + date(item) + '</div></a></article>';
+    '<div class="story-copy"><h3>' + item.title + '</h3>' + credit(item) + '</div></a></article>';
 }
 
 function slideControls(label, extraClass = '') {
@@ -169,18 +126,14 @@ function slideControls(label, extraClass = '') {
     '<button type="button" data-step="1" aria-label="Mục tiếp theo">›</button></div>';
 }
 
-const spotlightSlides = [
-  [featured, 'conference', 'Đại biểu phát biểu tại hội nghị về xuất bản', '06/12/2026'],
-  ['luat-xuat-ban', 'publishing', '', articleDate],
-  ['bao-ve-ban-quyen', 'gallery', '', '07/12/2026'],
-];
+const spotlightSlides = sectionKeys('tieu-diem').map(key => [key, articles[key].asset, articles[key].alt]);
 
 function spotlightCaption(index) {
-  const [key, , , displayDate] = spotlightSlides[index];
+  const [key] = spotlightSlides[index];
   const headlines = spotlightSlides.map(([id], i) =>
     '<h3' + (index === i ? '' : ' inert') + '><a href="' + articlePage(id) + '">' + articles[id].title + '</a></h3>'
   ).join('');
-  return '<div class="spotlight-headlines">' + headlines + '</div>' + date({ date: displayDate }) +
+  return '<div class="spotlight-headlines">' + headlines + '</div>' + credit(articles[key]) +
     '<a class="read-button" href="' + articlePage(key) + '">Đọc bài viết</a>';
 }
 
@@ -202,16 +155,7 @@ function feedbackSection() {
     img('ministry', 'Bộ Văn hóa, Thể thao và Du lịch') + '</a></div></div>';
 }
 
-const shieldSlides = [
-  { key: 'bao-ve-ban-quyen' },
-  { key: featured, asset: 'digital-lock',
-    summary: t('Phát hiện và ngăn chặn việc sao chép, phát tán xuất bản phẩm điện tử trái phép trên các nền tảng số.',
-      'Detecting and preventing unauthorized copying and distribution of digital publications on online platforms.') },
-  { key: 'sach-dien-tu-lau',
-    summary: t('Vụ án tại Đà Nẵng đặt ra vấn đề bảo vệ quyền tác giả trước tình trạng kinh doanh sách điện tử lậu.',
-      'The case in Da Nang highlights the challenges of protecting authors from e-book piracy.') },
-  { key: 'luat-xuat-ban', asset: 'publishing-assembly' },
-];
+const shieldSlides = ['drm', 'watermark', 'blockchain', 'bao-ve-ban-quyen'].map(key => ({key}));
 
 function shieldGallery() {
   const captions = shieldSlides.map(({key, summary}, index) => {
@@ -249,21 +193,18 @@ function home() {
     '<div class="shell home-sections"><section class="statistics"><h2>Những con số biết nói</h2><dl>' +
     numbers.map(([value, label]) => '<div><dt>' + value + '</dt><dd>' + label + '</dd></div>').join('') + '</dl></section>' +
     '<section>' + sectionHeading('Hành lang pháp lý', 'hanh-lang-phap-ly') + '<div class="legal-grid">' +
-    card('luat-xuat-ban', 'filled large') + card('luu-dinh-phuc', 'filled') + card(featured, 'filled', 'speaker') +
-    card('bao-ve-ban-quyen', 'filled', 'speaker') + card('luat-xuat-ban', 'filled', 'speaker') + '</div></section>' +
+    ['tac-pham-mien-phi', 'bia-sach-ai', 'ai-viet-sach', 'giong-doc-ai', 'phan-chia-quyen']
+      .map((key, i) => card(key, i ? 'filled' : 'filled large')).join('') + '</div></section>' +
     '<section class="home-hot">' + sectionHeading('Điểm nóng', 'diem-nong') + '<div class="hot-grid">' +
-    card('sach-dien-tu-lau', 'overlay large') + card('sach-dien-tu-lau', 'hot-middle', 'speaker') +
-    card('sach-dien-tu-lau', 'hot-last', 'speaker') + '</div></section>' +
+    card('sach-dien-tu-lau', 'overlay large') + card('sach-lau', 'hot-middle') + card('manga-lau', 'hot-last') + '</div></section>' +
     '<section class="shield-section">' + sectionHeading('Lá chắn số', 'la-chan-so') +
     '<div class="shield-grid" data-shield role="group" aria-roledescription="' + t('Trình chiếu', 'Carousel') + '">' +
     shieldGallery() + '</div></section>' +
     '<section class="expert-section" data-carousel><div class="section-heading"><h2><a href="' +
     categoryPage('goc-nhin-chuyen-gia') + '">Góc nhìn chuyên gia</a></h2></div>' +
     slideControls('Cuộn góc nhìn chuyên gia') + '<div class="expert-track" data-carousel-track>' +
-    Array.from({ length: 4 }, () => '<a class="expert-card" href="' + articlePage('luu-dinh-phuc') + '">' +
-      photo(articles['luu-dinh-phuc']) + '<div><p>' + t('Góc nhìn về xuất bản và bản quyền', 'Perspectives on publishing and copyright') + '</p>' +
-    '<strong>' + t('Ông Lưu Đình Phúc<br>Cục trưởng Cục Xuất bản và Thư viện',
-      'Lưu Đình Phúc<br>Director of the Authority of Publication and Library') + '</strong></div></a>').join('') +
+    sectionKeys('goc-nhin-chuyen-gia').map(key => '<a class="expert-card" href="' + articlePage(key) + '">' +
+      photo(articles[key]) + '<div><p>' + articles[key].author + '</p><strong>' + articles[key].title + '</strong></div></a>').join('') +
     '</div></section></div>' +
     quoteOfTheDay() +
     feedbackSection();
@@ -274,56 +215,49 @@ function categoryFeature(key, label) {
   return '<article class="category-feature"><a href="' + articlePage(key) + '">' + photo(item, true) +
     '<div class="category-feature-copy"><h2>' + item.title + '</h2>' +
     (item.excerpt ? '<p>' + item.excerpt + '</p>' : '') +
-    '<div class="feature-meta">' + date(item) + arrow + '</div></div></a>' +
+    '<div class="feature-meta">' + credit(item) + arrow + '</div></div></a>' +
     '<h1 class="category-ribbon">' + label + '</h1></article>';
 }
 
-function popular() {
-  return '<aside class="popular"><h2 class="aside-title">Đọc nhiều nhất</h2><ol>' +
-    Array.from({ length: 5 }, (_, index) => '<li><a href="' + articlePage(featured) + '"><span aria-hidden="true">0' +
-      (index + 1) + '</span>' + featuredArticle.title + '</a></li>').join('') + '</ol></aside>';
+function recommended() {
+  const picks = sections.map(([section]) => sectionKeys(section)[section === currentSection ? 3 : 0]);
+  return '<aside class="popular"><h2 class="aside-title">' + t('Bài chọn lọc', 'Editor’s picks') + '</h2><ol>' +
+    picks.map((key, index) => '<li><a href="' + articlePage(key) + '"><span aria-hidden="true">0' +
+      (index + 1) + '</span>' + articles[key].title + '</a></li>').join('') + '</ol></aside>';
 }
 
-function tags() {
-  const labels = ['Bùi Hoàng Việt Anh', 'Bùi Hoàng Việt Anh', 'Bùi Hoàng Việt Anh', 'Bùi Hoàng Việt', 'Bùi Hoàng Việt',
-    'Bùi Hoàng Việt Anh', 'Bùi Hoàng Việt Anh', 'Bùi Hoàng Việt', 'Bùi Hoàng Việt', 'Bùi Hoàng Việt Anh'];
-  return '<aside class="trending"><h2 class="aside-title">Tags hot trend</h2><div class="tag-cloud">' +
-    labels.map((label) => '<a href="' + searchPage(label) + '">#' + label + '</a>').join('') + '</div></aside>';
+function tags(keys) {
+  const labels = [...new Set(keys.flatMap(key => articles[key].tags))].slice(0, 10);
+  return '<aside class="trending"><h2 class="aside-title">' + t('Từ khóa', 'Keywords') + '</h2><div class="tag-cloud">' +
+    labels.map(label => '<a href="' + searchPage(label) + '">#' + escapeHtml(label) + '</a>').join('') + '</div></aside>';
 }
 
 function category() {
   const label = sectionNames[currentSection];
-  const isSpotlight = currentSection === 'tieu-diem';
-  const lead = { 'tieu-diem': 'luat-xuat-ban', 'diem-nong': 'sach-dien-tu-lau', 'la-chan-so': 'bao-ve-ban-quyen',
-    'goc-nhin-chuyen-gia': 'luu-dinh-phuc' }[currentSection] || featured;
+  const keys = sectionKeys(currentSection);
   document.title = label + ' | ' + siteName;
-  const short = ['spotlight-brief-first', 'spotlight-brief-second'].map((asset) =>
-    '<article class="brief-story"><a class="brief-image" href="' + articlePage(featured) + '">' +
-    img(asset, featuredArticle.alt) +
-    '</a><div><h2><a href="' + articlePage(featured) + '">' + featuredArticle.title + '</a></h2><p>' +
-    featuredArticle.excerpt + '</p>' + date(featuredArticle) + '</div></article>'
-  ).join('');
+  const briefs = keys.slice(1, 3).map(key => {
+    const item = articles[key];
+    return '<article class="brief-story"><a class="brief-image" href="' + articlePage(key) + '">' +
+      photo(item) + '</a><div><h2><a href="' + articlePage(key) + '">' + item.title + '</a></h2><p>' +
+      escapeHtml(item.excerpt) + '</p>' + credit(item) + '</div></article>';
+  }).join('');
+  const grid = keys => keys.map(key => card(key)).join('');
   return '<section class="shell category-shell feature-category' +
-    (isSpotlight ? ' spotlight-category' : '') +
-    '"><div class="category-opening">' + categoryFeature(lead, label) + '</div><div class="category-columns"><div class="brief-list">' + short +
-    '</div>' + tags() + '</div><div class="category-columns"><div class="story-grid">' +
-    Array.from({ length: 4 }, () => card(team)).join('') + '</div>' + popular() +
-    '</div><div class="story-grid bottom-stories">' + Array.from({ length: 3 }, () => card(team)).join('') + '</div>' +
+    (currentSection === 'tieu-diem' ? ' spotlight-category' : '') +
+    '"><div class="category-opening">' + categoryFeature(keys[0], label) + '</div><div class="category-columns"><div class="brief-list">' + briefs +
+    '</div>' + tags(keys) + '</div><div class="category-columns"><div class="story-grid">' +
+    grid(keys.slice(3, 7)) + '</div>' + recommended() + '</div>' +
+    (keys.length > 7 ? '<div class="story-grid bottom-stories">' + grid(keys.slice(7)) + '</div>' : '') +
     (isLegalPage ? legalLibrary() : '') + '</section>';
 }
 
 const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd');
 
 const articleTranslations = {
-  'ban-quyen-dien-tu': ['Preventing online copyright infringement of electronic publications',
-    'In late September, Hanoi takes on a gentler rhythm as the weather cools and the leaves change. Around Hồ Gươm, Phan Đình Phùng and Hồ Tây, autumn brings a quieter pace to familiar parts of the capital.', 'Players and supporters celebrate at the Shopee Cup'],
-  'trai-tim-do': ['Red hearts beat together in Singapore', '', 'Hanoi Police FC team photo'],
   'luat-xuat-ban': ['Revised Publishing Law strengthens copyright protection in the AI era',
     'The National Assembly has passed amendments to the Publishing Law. Key changes address responsibility for the use of artificial intelligence, copyright and related rights, and the administration of publishing.',
     'A publishing and distribution conference'],
-  'sach-dien-tu-lau': ['Da Nang prosecutes three people over pirated e-books', '', 'Law enforcement officers at a meeting'],
-  'bao-ve-ban-quyen': ['How can copyright be protected online?', 'Online copyright infringement is becoming more common, taking many forms and causing a range of harms.', 'A meeting about publishing and distribution'],
-  'luu-dinh-phuc': ['Lưu Đình Phúc', 'Director of the Authority of Publication and Library.', 'Lưu Đình Phúc speaking at a conference'],
 };
 const englishCopy = new Map([
   [siteName, 'Publishing & Digital Copyright'], [agency, 'Authority of Publication and Library | Ministry of Culture, Sports and Tourism'],
@@ -354,6 +288,7 @@ const englishCopy = new Map([
   ['Đại biểu phát biểu tại hội nghị về xuất bản', 'Delegate speaking at a publishing conference'],
 ]);
 Object.entries(articles).forEach(([key, {title, excerpt, alt}]) => {
+  if (!articleTranslations[key]) return;
   const [headline, summary, description] = articleTranslations[key];
   englishCopy.set(title, headline);
   if (excerpt) englishCopy.set(excerpt, summary);
@@ -390,7 +325,7 @@ function search() {
   const terms = normalize(query).split(/\s+/);
   const results = query ? Object.entries(articles).filter(([key, item]) => {
     const text = normalize([item.title, item.excerpt || '', sectionNames[item.section],
-      englishCopy.get(sectionNames[item.section]), ...articleTranslations[key].slice(0, 2), ...item.tags].join(' '));
+      englishCopy.get(sectionNames[item.section]), item.author, ...(articleTranslations[key] || []).slice(0, 2), ...item.body.map(block => block.heading || ''), ...item.tags].join(' '));
     return terms.every((term) => text.includes(term.replace(/^#/, '')));
   }) : [];
   document.title = 'Tìm kiếm | ' + siteName;
@@ -406,15 +341,9 @@ function articlePageContent() {
   const item = Object.hasOwn(articles, key) ? articles[key] : null;
   if (!item) return '<section class="shell reading"><h1>Không tìm thấy bài viết</h1><a href="index.html">Về trang chủ</a></section>';
   document.title = item.title + ' | ' + siteName;
-  const isPublishingLaw = key === 'luat-xuat-ban';
-  if (isPublishingLaw) document.body.classList.add('publishing-article');
-  const content = isPublishingLaw ? renderPublishingLawArticle(item) :
-    '<a class="back" href="' + categoryPage(item.section) + '">‹ ' +
-    sectionNames[item.section] + '</a><h1>' + item.title + '</h1>' + date(item) +
-    '<figure>' + photo(item, true) + '</figure>' +
-    (item.excerpt ? '<p>' + item.excerpt + '</p>' : '<p>Bài viết hiện có tiêu đề và ảnh từ bản thiết kế.</p>');
-  return '<article class="' + (isPublishingLaw ? 'editorial' : 'shell reading detail') + '">' + content +
-    renderArticleComments(key, isPublishingLaw) + '</article>' + relatedArticles(key);
+  document.body.classList.add('publishing-article');
+  return '<article class="editorial">' + renderArticle(item, key) +
+    renderArticleComments(key, false) + '</article>' + relatedArticles(key);
 }
 
 if (isLegalPage) document.body.dataset.section = currentSection;
@@ -425,11 +354,14 @@ main.innerHTML = isAboutPage ? aboutPageContent() :
   !isCategory ? home() : params.has('q') ? search() : params.has('bai') ? articlePageContent() : category();
 document.title = document.title.split(' | ').map(translate).join(' | ');
 localize(document.body);
-if (!document.body.classList.contains('publishing-article')) setupCopyrightAssistant();
+setupCopyrightAssistant();
 wireLegalLibrary();
 wireReport();
 const comments = main.querySelector('[data-article-comments]');
-if (comments) setupArticleComments(comments);
+if (comments) {
+  setupArticleComments(comments);
+  setupArticleAudio(comments.closest('article'), comments.dataset.articleComments);
+}
 if (location.hash && /^#[\w-]+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
 
 
@@ -464,7 +396,7 @@ if (spotlight) {
   const mobile = matchMedia('(max-width: 760px)');
   const headlines = current.querySelectorAll('h3');
   const readButton = current.querySelector('.read-button');
-  const slideDate = current.querySelector('time');
+  const slideAuthor = current.querySelector('.story-author');
   let dragFrame = 0;
   let pendingOffset = 0;
   let distance = panels[3].offsetLeft - panels[2].offsetLeft;
@@ -500,10 +432,9 @@ if (spotlight) {
         image.alt = translate(alt || articles[key].title);
       });
       headlines.forEach((heading, index) => { heading.inert = index !== active; });
-      const [key, , , displayDate] = spotlightSlides[active];
+      const [key] = spotlightSlides[active];
       readButton.href = localizedUrl(articlePage(key));
-      slideDate.textContent = displayDate;
-      slideDate.dateTime = displayDate.split(' ').at(-1).split('/').reverse().join('-');
+      slideAuthor.textContent = articles[key].author;
     }
     paint(0);
     if (pendingStep) {

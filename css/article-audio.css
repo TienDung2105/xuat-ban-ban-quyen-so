@@ -1,0 +1,83 @@
+.article-audio {
+  --accent: var(--purple);
+  max-width: 860px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 16px;
+  padding: 14px 18px;
+  margin-block: 20px;
+  border-left: 4px solid var(--accent);
+  background: #f3eff6;
+  color: #26172c;
+  font: 550 14px/1.4 var(--sans);
+}
+.listen-toggle {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+.listen-toggle svg { width: 24px; fill: currentColor; }
+.listen-toggle:hover { background: #42164e; }
+.listen-toggle:disabled { opacity: .5; }
+.listen-controls, .listen-timeline { display: flex; align-items: center; gap: 10px; }
+.listen-controls { flex-wrap: wrap; }
+.listen-controls strong { display: flex; align-items: center; gap: 7px; }
+.listen-controls strong span {
+  color: white;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #a9287b, #6333b0);
+}
+.listen-controls select {
+  min-width: 0;
+  max-width: 100%;
+  background: white;
+  color: inherit;
+  border-radius: 6px;
+  border: 1px solid #d8cddd;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px;
+  cursor: pointer;
+}
+.listen-controls .listen-voice { width: min(225px, 44%); }
+.listen-voice:disabled { opacity: 1; appearance: none; cursor: default; }
+.listen-speed { margin-left: auto; }
+.listen-timeline { font-size: 12px; font-variant-numeric: tabular-nums; }
+.listen-timeline input {
+  appearance: none;
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  height: 24px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--accent) var(--played, 0%), #d4c7d9 var(--played, 0%)) center / 100% 4px no-repeat;
+}
+.listen-timeline input::-webkit-slider-thumb {
+  appearance: none;
+  border-radius: 50%;
+  width: 13px;
+  height: 13px;
+  background: var(--accent);
+}
+.listen-timeline input::-moz-range-thumb { background: var(--accent); border: none; }
+.article-audio small { grid-column: 1 / -1; font-size: 13px; }
+.article-audio small:empty { display: none; }
+@media (max-width: 620px) {
+  .article-audio { padding: 11px; gap: 6px 10px; }
+  .listen-toggle { grid-row: 1; width: 43px; height: 43px; }
+  .listen-timeline { grid-column: 1 / -1; }
+  .listen-controls { gap: 6px; }
+  .listen-controls strong { width: 100%; }
+  .listen-controls .listen-voice { width: 0; flex: 1; }
+  .listen-controls select { font-size: 12px; padding: 6px 3px; }
+}

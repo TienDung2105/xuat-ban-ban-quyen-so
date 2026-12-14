@@ -50,7 +50,24 @@ const photoSizes = {
 const img = (asset, alt = '', eager = false) =>
   '<img src="' + imagesPath + asset + '.webp" alt="' + escapeHtml(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"' +
     (photoSizes[asset] ? ' width="' + photoSizes[asset][0] + '" height="' + photoSizes[asset][1] + '"' : '') + '>';
-const photo = (article, eager = false) => img(article.asset, article.alt, eager);
+// Prefer a photograph from the same story when its opening image is a chart or a wide group shot.
+const alternateCovers = {
+  'doc-149': 'doc-158', 'doc-552': 'doc-565', 'doc-808': 'doc-811',
+  'doc-1006': 'doc-1012', 'doc-1141': 'doc-1157', 'doc-1177': 'doc-1186',
+  'doc-1204': 'doc-1209', 'doc-1281': 'doc-1293',
+};
+function cover(article) {
+  const asset = alternateCovers[article.asset];
+  const block = asset && article.body.find(block => block.image === asset);
+  return block ? [block.image, block.caption] : [article.asset, article.alt];
+}
+const posters = new Set(['doc-275', 'doc-830', 'doc-836', 'doc-854', 'doc-860', 'doc-994']);
+function photo(article, eager = false) {
+  const [asset, alt] = cover(article);
+  const image = img(asset, alt, eager);
+  if (!posters.has(asset)) return image;
+  return '<span class="poster-preview">' + img(asset) + image + '</span>';
+}
 const credit = item => item.author ? '<span class="story-author">' + escapeHtml(item.author) + '</span>' : '';
 const isCategory = document.body.dataset.page === 'category';
 const isAboutPage = document.body.dataset.page === 'about';
@@ -126,7 +143,7 @@ function slideControls(label, extraClass = '') {
     '<button type="button" data-step="1" aria-label="Mục tiếp theo">›</button></div>';
 }
 
-const spotlightSlides = sectionKeys('tieu-diem').map(key => [key, articles[key].asset, articles[key].alt]);
+const spotlightSlides = sectionKeys('tieu-diem').map(key => [key, ...cover(articles[key])]);
 
 function spotlightCaption(index) {
   const [key] = spotlightSlides[index];
@@ -193,7 +210,7 @@ function home() {
     '<div class="shell home-sections"><section class="statistics"><h2>Những con số biết nói</h2><dl>' +
     numbers.map(([value, label]) => '<div><dt>' + value + '</dt><dd>' + label + '</dd></div>').join('') + '</dl></section>' +
     '<section>' + sectionHeading('Hành lang pháp lý', 'hanh-lang-phap-ly') + '<div class="legal-grid">' +
-    ['tac-pham-mien-phi', 'bia-sach-ai', 'ai-viet-sach', 'giong-doc-ai', 'phan-chia-quyen']
+    ['ai-viet-sach', 'bia-sach-ai', 'tac-pham-mien-phi', 'giong-doc-ai', 'phan-chia-quyen']
       .map((key, i) => card(key, i ? 'filled' : 'filled large')).join('') + '</div></section>' +
     '<section class="home-hot">' + sectionHeading('Điểm nóng', 'diem-nong') + '<div class="hot-grid">' +
     card('sach-dien-tu-lau', 'overlay large') + card('sach-lau', 'hot-middle') + card('manga-lau', 'hot-last') + '</div></section>' +
@@ -212,11 +229,11 @@ function home() {
 
 function categoryFeature(key, label) {
   const item = articles[key];
-  return '<article class="category-feature"><a href="' + articlePage(key) + '">' + photo(item, true) +
+  return '<article class="category-feature"><h1 class="category-ribbon">' + label + '</h1>' +
+    '<a href="' + articlePage(key) + '"><div class="feature-photo">' + photo(item, true) + '</div>' +
     '<div class="category-feature-copy"><h2>' + item.title + '</h2>' +
     (item.excerpt ? '<p>' + item.excerpt + '</p>' : '') +
-    '<div class="feature-meta">' + credit(item) + arrow + '</div></div></a>' +
-    '<h1 class="category-ribbon">' + label + '</h1></article>';
+    '<div class="feature-meta">' + credit(item) + arrow + '</div></div></a></article>';
 }
 
 function recommended() {

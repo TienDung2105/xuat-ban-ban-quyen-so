@@ -635,6 +635,14 @@ main:has(.related-articles) { background: linear-gradient(#fafafa, #ededed); }
 
 @media (min-width: 981px) {
   .site-header { --toolbar-height: clamp(34px, 2.48vw, 54px); }
+  .site-header .header-top { width: 85.65%; margin-left: 8.55%; }
+  .site-header .header-top .brand strong { font-size: clamp(18px, 1.465vw, 30px); letter-spacing: .01em; font-weight: 700; }
+  .site-header .header-top .brand small { font-size: max(9px, .715vw); font-weight: 650; }
+  .site-header .header-top .brand span { padding-top: 1.65vw; }
+  .site-header .header-tools { padding-top: .75vw; }
+  .site-header .locale { padding-inline: .6em; }
+  .site-header .locale a[aria-current] { text-decoration: none; }
+  .site-header .primary-nav a { font-size: max(11px, 1.04vw); }
   .feature-category .category-opening + .category-columns { margin-top: min(2.23vw, 54px); }
   .feature-category .brief-list { gap: calc(1.49 * var(--desktop-unit)); }
   .feature-category .trending .aside-title {

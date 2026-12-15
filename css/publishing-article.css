@@ -1,5 +1,4 @@
-/* Tin bài, 1366px artboard. Only this feature uses the full-size masthead and footer. */
-html:has(.publishing-article) { scrollbar-gutter: auto; }
+/* Tin bài, 1366px artboard. */
 .publishing-article {
   --article-size: clamp(15px, 1.1713vw, 20px);
   --article-rule: linear-gradient(90deg, #542169, #df5b91);
@@ -74,14 +73,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 .publishing-article .related-articles h3 { font-size: 1.1667em; margin-top: 1.35em; max-width: 95%; line-height: 1.24; }
 .publishing-article .related-articles time { font-size: 1.125em; line-height: 1.2; margin-top: .49em; }
 @media (min-width: 981px) {
-  .publishing-article .header-top { width: 85.65%; margin-left: 8.55%; }
-  .publishing-article .brand strong { font-size: clamp(18px, 1.465vw, 30px); letter-spacing: .01em; font-weight: 700; }
-  .publishing-article .header-top .brand small { font-size: max(9px, .715vw); font-weight: 650; }
-  .publishing-article .header-top .brand span { padding-top: 1.65vw; }
-  .publishing-article .header-tools { padding-top: .75vw; }
-  .publishing-article .locale { padding-inline: .6em; }
-  .publishing-article .locale a[aria-current] { text-decoration: none; }
-  .publishing-article .primary-nav a { font-size: max(11px, 1.04vw); }
+  .publishing-article .footer-shell .brand strong { font-size: clamp(18px, 1.465vw, 30px); letter-spacing: .01em; font-weight: 700; }
   .publishing-article .editorial { width: min(80%,48.625em); }
   .publishing-article .related-articles { width: min(87.7vw,1500px); margin-left: max(7.2vw, calc(50% - 730px)); }
   .publishing-article .footer-shell { width: min(87.4vw,1492px); font-size: var(--article-size); padding-block: 1.625em 2.6em; }

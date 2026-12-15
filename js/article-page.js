@@ -40,9 +40,9 @@ function renderBlock(block) {
   }
   if (block.heading) return '<h2>' + escapeHtml(block.heading) + '</h2>';
   if (block.image) {
-    const path = imagesPath + block.image + '.webp';
-    return '<figure><a href="' + path + '" target="_blank" rel="noopener">' + img(block.image, block.caption) +
-      '</a><figcaption>' + escapeHtml(block.caption) + '</figcaption></figure>';
+    return '<figure><button type="button" class="open-photo" aria-haspopup="dialog">' +
+      '<span class="sr-only">' + t('Phóng to ảnh', 'Enlarge image') + ' </span>' + img(block.image, block.caption) +
+      '</button><figcaption>' + escapeHtml(block.caption) + '</figcaption></figure>';
   }
   return '<table>' + block.table.map((row, i) => {
     const cell = i ? 'td' : 'th';
@@ -65,6 +65,73 @@ function renderArticle(item, key) {
     (references.length ? '<p class="editorial-source">' + references.join(' · ') + '</p>' : '') + '</div>' +
     '<section class="editorial-keywords"><h2>' + t('Từ khóa', 'Keywords') + '</h2><ul>' +
     item.tags.map(tag => '<li><a href="' + searchPage('#' + tag) + '">#' + escapeHtml(tag) + '</a></li>').join('') + '</ul></section>';
+}
+
+function setupPhotoViewer(article) {
+  const photos = [...article.querySelectorAll('.open-photo')];
+  if (!photos.length) return;
+  const viewer = document.createElement('dialog');
+  viewer.className = 'photo-viewer';
+  viewer.setAttribute('aria-label', t('Ảnh trong bài viết', 'Article photos'));
+  viewer.innerHTML = `
+    <div class="photo-toolbar">
+      <div class="photo-nav" ${photos.length === 1 ? 'hidden' : ''}>
+        <button type="button" aria-label="${t('Ảnh trước', 'Previous photo')}">‹</button>
+        <span></span>
+        <button type="button" aria-label="${t('Ảnh sau', 'Next photo')}">›</button>
+      </div>
+      <button type="button" class="photo-close" autofocus aria-label="${t('Đóng', 'Close')}">×</button>
+    </div>
+    <div class="photo-stage"><button type="button"><img alt=""></button></div>
+    <p aria-live="polite"></p>`;
+  document.body.append(viewer);
+  const stage = viewer.querySelector('.photo-stage');
+  const zoom = stage.querySelector('button');
+  const image = zoom.querySelector('img');
+  const caption = viewer.querySelector('p');
+  const [prev, next] = viewer.querySelectorAll('.photo-nav button');
+  let current = 0;
+
+  function setZoom(enlarged, x = .5, y = .5) {
+    zoom.classList.toggle('enlarged', enlarged);
+    zoom.setAttribute('aria-label', enlarged ? t('Thu nhỏ', 'Zoom out') : t('Phóng to', 'Zoom in'));
+    stage.scrollLeft = zoom.offsetWidth * x - stage.clientWidth / 2;
+    stage.scrollTop = zoom.offsetHeight * y - stage.clientHeight / 2;
+  }
+  function show(index) {
+    current = (index + photos.length) % photos.length;
+    const source = photos[current].querySelector('img');
+    image.onload = () => {
+      zoom.style.setProperty('--ratio', image.naturalWidth / image.naturalHeight);
+      setZoom(false);
+    };
+    image.alt = source.alt;
+    image.src = source.src;
+    caption.textContent = photos[current].nextElementSibling.textContent;
+    caption.scrollTop = 0;
+    viewer.querySelector('.photo-nav span').textContent = (current + 1) + ' / ' + photos.length;
+  }
+  photos.forEach((button, index) => button.addEventListener('click', () => {
+    viewer.showModal();
+    show(index);
+  }));
+  zoom.onclick = event => {
+    const rect = image.getBoundingClientRect();
+    const enlarged = !zoom.classList.contains('enlarged');
+    if (!event.detail) return setZoom(enlarged);
+    setZoom(enlarged, (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  };
+  prev.onclick = () => show(current - 1);
+  next.onclick = () => show(current + 1);
+  viewer.onkeydown = event => {
+    if (photos.length === 1 || zoom.classList.contains('enlarged')) return;
+    if (event.key === 'ArrowLeft') prev.click();
+    if (event.key === 'ArrowRight') next.click();
+  };
+  viewer.querySelector('.photo-close').onclick = () => viewer.close();
+  viewer.onclick = event => {
+    if (event.target === stage || event.target === viewer) viewer.close();
+  };
 }
 
 function renderArticleComments(key, showExample) {

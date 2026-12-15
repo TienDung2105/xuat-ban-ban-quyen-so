@@ -132,9 +132,11 @@ function sectionHeading(title, key) {
 
 function card(key, style = '', asset) {
   const item = articles[key];
+  const summary = (style === 'hot-middle' || style === 'hot-last') && item.excerpt
+    ? '<p>' + escapeHtml(item.excerpt) + '</p>' : '';
   return '<article class="story-card ' + style + '"><a class="story-link" href="' + articlePage(key) + '">' +
     '<div class="story-image">' + (asset ? img(asset, '') : photo(item)) + '</div>' +
-    '<div class="story-copy"><h3>' + item.title + '</h3>' + credit(item) + '</div></a></article>';
+    '<div class="story-copy"><h3>' + item.title + '</h3>' + summary + credit(item) + '</div></a></article>';
 }
 
 function slideControls(label, extraClass = '') {
@@ -252,6 +254,11 @@ function tags(keys) {
 function category() {
   const label = sectionNames[currentSection];
   const keys = sectionKeys(currentSection);
+  // Keep text-heavy posters in the list, clear of the headline overlay.
+  if (posters.has(articles[keys[0]].asset)) {
+    const lead = keys.findIndex(key => !posters.has(articles[key].asset));
+    if (lead > 0) keys.unshift(...keys.splice(lead, 1));
+  }
   document.title = label + ' | ' + siteName;
   const briefs = keys.slice(1, 3).map(key => {
     const item = articles[key];
@@ -376,6 +383,7 @@ wireLegalLibrary();
 wireReport();
 const comments = main.querySelector('[data-article-comments]');
 if (comments) {
+  setupPhotoViewer(comments.closest('article'));
   setupArticleComments(comments);
   setupArticleAudio(comments.closest('article'), comments.dataset.articleComments);
 }
@@ -559,6 +567,35 @@ if (spotlight) {
 document.querySelectorAll('[data-carousel]').forEach((carousel) => {
   const track = carousel.querySelector('[data-carousel-track]');
   const [first, second] = track.children;
+  let drag;
+  let dragged = false;
+  track.addEventListener('dragstart', event => event.preventDefault());
+  track.addEventListener('pointerdown', event => {
+    dragged = false;
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    drag = {id: event.pointerId, x: event.clientX, left: track.scrollLeft};
+    event.target.setPointerCapture(event.pointerId);
+  });
+  track.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (!dragged && Math.abs(dx) < 4) return;
+    dragged = true;
+    track.classList.add('is-dragging');
+    track.scrollLeft = drag.left - dx;
+  });
+  function endDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    track.classList.remove('is-dragging');
+  }
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  track.addEventListener('lostpointercapture', endDrag);
+  track.addEventListener('click', event => {
+    if (dragged && event.detail) event.preventDefault();
+  }, true);
+
   carousel.querySelectorAll('button[data-step]').forEach((button) => button.addEventListener('click', () => {
     const distance = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';

@@ -1,3 +1,32 @@
+const legalSymbols = {
+  'legal-publishing': `
+    <rect x="3" y="7" width="74" height="52" rx="5"/>
+    <path fill="currentColor" d="M4 48h72v6q0 5-5 5H9q-5 0-5-5Z"/>
+    <path d="M35 59 29 71h22l-6-12M40 42c-7-4-16-5-26-4V13h4m22 29c7-4 16-5 26-4V13h-4"/>
+    <path d="M40 42V15q-9-5-22-4v23q13-1 22 8 9-9 22-8V11q-13-1-22 4"/>
+    <path d="m24 18 10 2m-10 3 10 2m-10 3 10 2m22-12-10 2m10 3-10 2m10 3-10 2"/>`,
+  'legal-copyright': `
+    <path stroke-width="4.5" d="M13 26v36q0 4 4 4h22M32 7h23q4 0 4 4v31"/>
+    <path fill="currentColor" stroke="none" d="M11 21 26 5v13q0 3-3 3Zm10 32 3-12 18-18 9 9-18 18Zm6-10-1 5 5-1Zm18-23 2-2q3-3 6 0l3 3q3 3 0 6l-2 2Z" fill-rule="evenodd"/>
+    <circle cx="58" cy="60" r="14" fill="currentColor" stroke="none"/>
+    <path d="m51 60 5 5 9-10" stroke="white" stroke-width="4"/>`,
+  'legal-protection': `
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M40 4 72 19Q70 61 40 76 10 61 8 19ZM40 11 15 23Q18 56 40 69 62 56 65 23ZM40 17 59 26Q56 52 40 62 24 52 21 26Z"/>
+    <path d="m30 38 7 7 14-15" stroke="white" stroke-width="5"/>`,
+  'legal-treaties': `
+    <circle cx="39" cy="39" r="31"/>
+    <ellipse cx="39" cy="39" rx="16" ry="31"/>
+    <path d="M8 39h62M39 8v62M15 20q24 10 48 0M15 58q24-10 48 0"/>
+    <path d="M10 55C-3 93 75 48 71 12" stroke="#f0f0f0" stroke-width="8"/>
+    <path d="M10 55C-3 93 75 48 71 12"/>
+    <path fill="currentColor" stroke="none" d="M62 5 77 10 68 18Z"/>`,
+};
+
+function legalIcon(name) {
+  return '<svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" ' +
+    'stroke-linejoin="round" stroke-linecap="round">' + legalSymbols[name] + '</svg>';
+}
+
 function legalLibrary() {
   return '<section class="lookup" id="thu-vien" aria-labelledby="lookup-title"><h2 id="lookup-title">' +
     t('Thư viện văn bản pháp luật', 'Legal document library') + '</h2><div class="lookup-body">' +
@@ -6,7 +35,7 @@ function legalLibrary() {
     '<input type="search" id="legal-query" placeholder="' + t('Nhập tên văn bản, số hiệu, từ khóa…', 'Enter a title, reference number or keyword…') +
     '"></div><button type="submit">' + t('Tìm kiếm', 'Search') + '</button></form></div><div class="lookup-links">' +
     legalGroups.map(({id, icon, label}) => '<button type="button" data-legal-group="' + id +
-      '" aria-pressed="false" aria-controls="legal-results">' + img(icon) + '<span>' + t(...label) + '</span></button>').join('') +
+      '" aria-pressed="false" aria-controls="legal-results">' + legalIcon(icon) + '<span>' + t(...label) + '</span></button>').join('') +
     '</div><div class="legal-results" id="legal-results" tabindex="-1" hidden></div></section>';
 }
 

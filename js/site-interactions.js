@@ -193,8 +193,10 @@ function referenceLink(source) {
   return '<a class="tool-link" href="' + source + '" target="_blank" rel="noopener noreferrer">' + t('Xem nguồn', 'View source') + '</a>';
 }
 
-// Leave empty to use only the built-in knowledge. Store API keys on the Worker.
-const copyrightAssistantEndpoint = '';
+// Only a public Worker URL belongs here. The Gemini key stays on the server.
+const copyrightWorkerUrl = 'https://xuat-ban-copyright-assistant.xuatbanbanquyenso2026.workers.dev/api/copyright';
+const copyrightAssistantEndpoint = location.origin === 'http://127.0.0.1:8789'
+  ? '/api/copyright' : location.origin === 'https://tiendung2105.github.io' ? copyrightWorkerUrl : '';
 
 // Editorial answers link to the article they summarize, separately from official FAQ sources.
 const articleTopics = [
@@ -268,17 +270,19 @@ function articleAnswer(query) {
 
 function setupCopyrightAssistant() {
   const label = t('Trợ lý bản quyền', 'Copyright assistant');
-  const prompt = t('Nhập câu hỏi về bản quyền', 'Enter a copyright question');
   const endpoint = copyrightAssistantEndpoint;
+  const prompt = endpoint ? t('Nhập câu hỏi của bạn', 'Ask a question') : t('Nhập câu hỏi về bản quyền', 'Enter a copyright question');
+  let previous = '';
   document.body.insertAdjacentHTML('beforeend', '<div class="copyright-assistant"><section id="copyright-chat" class="copyright-chat" aria-labelledby="chat-title" hidden>' +
     '<header><h2 id="chat-title">' + label + '</h2><button type="button" data-close-chat aria-label="' + t('Đóng', 'Close') +
     '">×</button></header><div class="chat-log" role="log" aria-live="polite"><p class="chat-answer">' +
-    t('Xin chào! Bạn cần tìm thông tin gì về bản quyền?', 'Hello! What would you like to know about copyright?') +
+    (endpoint ? t('Xin chào! Bạn muốn hỏi gì hôm nay?', 'Hello! What would you like to ask today?')
+      : t('Xin chào! Bạn cần tìm thông tin gì về bản quyền?', 'Hello! What would you like to know about copyright?')) +
     '</p><div class="chat-prompts">' + (isEnglish ? '' : ['DRM là gì?', 'AI viết sách, ai là tác giả?']
       .map(question => '<button type="button" data-question="article">' + question + '</button>').join('')) + [3, 4, 5].map((index) => '<button type="button" data-question="' + index + '">' +
       t(...copyrightFaq[index].question) + '</button>').join('') + '</div></div><p class="chat-note">' +
-    t('Thông tin tham khảo, không phải tư vấn pháp lý chính thức.', 'For general information only. This is not official legal advice.') +
-    (endpoint ? ' ' + t('Câu hỏi được gửi đến OpenAI. Vui lòng tránh nhập thông tin cá nhân.', 'Questions are sent to OpenAI. Please avoid entering personal information.') : '') +
+    (endpoint ? t('Chỉ để tham khảo. Gemini có thể dùng câu hỏi để cải thiện dịch vụ. Không nhập thông tin cá nhân hay bí mật.', 'General information only. Gemini may use questions to improve its services. Avoid private or personal details.')
+      : t('Thông tin tham khảo, không phải tư vấn pháp lý chính thức.', 'For general information only. This is not official legal advice.')) +
     '</p><form><label for="chat-input" class="sr-only">' + prompt +
     '</label><input id="chat-input" maxlength="300" required placeholder="' + prompt +
     '"><button type="submit">' + t('Gửi', 'Send') + '</button></form></section>' +
@@ -306,13 +310,22 @@ function setupCopyrightAssistant() {
       return;
     }
     log.insertAdjacentHTML('beforeend', '<p class="chat-answer">' + t('Từ mục hỏi đáp: ', 'From the FAQ: ') + (entry
-      ? t(...entry.answer) + ' ' + referenceLink(entry.source)
+      ? t(...entry.answer) + (entry.source ? ' ' + referenceLink(entry.source) : '')
       : t('Tôi chưa có câu trả lời phù hợp. Bạn có thể chọn một câu hỏi gợi ý hoặc xem trang ',
           'I could not find a matching answer. Try a suggested question or visit ') + '<a class="tool-link" href="' +
         localizedUrl('phan-anh-hoi-dap.html#hoi-dap') + '">' + t('Câu hỏi thường gặp', 'Frequently asked questions') + '</a>.') + '</p>');
   }
-  function displayCitedAnswer(result) {
-    const sources = new Map(result.sources.filter(({url}) => typeof url === 'string' && url.startsWith('https://'))
+  function displayAnswer(result) {
+    if (typeof result.generalAnswer === 'string' && result.generalAnswer.trim()) {
+      const answer = document.createElement('div');
+      answer.className = 'chat-answer chat-ai-answer';
+      const paragraph = document.createElement('p');
+      paragraph.textContent = result.generalAnswer.trim();
+      answer.append(paragraph);
+      log.append(answer);
+      return true;
+    }
+    const sources = new Map(result.sources.filter(({url}) => typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://127.0.0.1:8789/')))
       .map((source) => [source.id, source]));
     if (!sources.size) return false;
     const answer = document.createElement('div');
@@ -360,7 +373,20 @@ function setupCopyrightAssistant() {
     message.className = 'chat-question';
     message.textContent = question;
     log.append(message);
-    if (!endpoint) {
+    const greeting = normalize(question).replace(/[^a-z0-9]+/g, ' ').trim();
+    if (/^(hello|hi|hey|alo|xin chao|chao)( (ban|bot|chatbot|gemini|ad|tro ly))?( nhe)?$/.test(greeting)) {
+      previous = '';
+      const reply = document.createElement('p');
+      reply.className = 'chat-answer';
+      reply.textContent = endpoint
+        ? t('Chào bạn! Mình có thể trả lời câu hỏi kiến thức chung hoặc giúp bạn tra cứu các bài viết về bản quyền. Bạn muốn hỏi gì?', 'Hi! I can answer general questions or help you find copyright articles. What would you like to know?')
+        : t('Chào bạn! Mình có thể giúp bạn tra cứu các bài viết về bản quyền.', 'Hello! I can help you find copyright articles.');
+      log.append(reply);
+      log.scrollTop = log.scrollHeight;
+      return;
+    }
+    if (!endpoint || exactFaq(question) || /[\w.+-]+@[\w.-]+\.\w+|(?:\d[ .-]?){9,}/.test(question)) {
+      previous = '';
       faqAnswer(entry, question);
       log.scrollTop = log.scrollHeight;
       return;
@@ -368,7 +394,7 @@ function setupCopyrightAssistant() {
 
     const status = document.createElement('p');
     status.className = 'chat-answer';
-    status.textContent = t('Đang tra văn bản pháp luật…', 'Searching official legal sources…');
+    status.textContent = t('Đang tìm câu trả lời…', 'Finding an answer…');
     log.append(status);
     log.scrollTop = log.scrollHeight;
     pending = true;
@@ -377,23 +403,26 @@ function setupCopyrightAssistant() {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({question, language: t('vi', 'en')}),
+        body: JSON.stringify({question, previous, language: t('vi', 'en')}),
         signal: AbortSignal.timeout(30000),
       });
       if (response.status === 429) {
         status.textContent = t('Đã đến giới hạn tra cứu. Hãy thử lại sau một phút.', 'Search limit reached. Try again in a minute.');
       } else if (!response.ok) {
         throw new Error('Assistant unavailable');
-      } else if (displayCitedAnswer(await response.json())) {
+      } else if (displayAnswer(await response.json())) {
+        previous = question;
         status.remove();
         return;
       } else {
-        status.textContent = t('Chưa tìm được văn bản chính thức đủ để trả lời câu hỏi này.', 'I could not find enough evidence in official legal documents to answer this question.');
+        status.textContent = t('Chưa đủ dữ liệu để trả lời bằng Gemini.', 'Insufficient information for Gemini to answer.');
       }
-      faqAnswer(entry, question);
+      previous = '';
+      if (entry || articleAnswer(question)) faqAnswer(entry, question);
     } catch {
+      previous = '';
       status.textContent = t('Hiện chưa thể kết nối trợ lý AI.', 'The AI assistant is currently unavailable.');
-      faqAnswer(entry, question);
+      if (entry || articleAnswer(question)) faqAnswer(entry, question);
     } finally {
       pending = false;
       buttons.forEach((button) => { button.disabled = false; });

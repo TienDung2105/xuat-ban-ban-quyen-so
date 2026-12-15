@@ -57,7 +57,7 @@
 .about-purpose { width: 75%; margin-inline: auto; }
 .about-purpose ul { margin: 0; padding-left: 1.65em; }
 .about-purpose li { margin-top: .22em; }
-.about-wordmark { display: flex; justify-content: center; align-items: center; margin: 0 auto 1em; color: var(--purple); text-transform: uppercase; font: 760 clamp(20px,3.6vw,56px)/1.2 var(--sans); text-shadow: 3px 6px 7px #0004; }
+.about-wordmark { display: flex; justify-content: center; align-items: center; margin: 0 auto 1em; color: var(--purple); text-transform: uppercase; font: 760 clamp(20px,3.6vw,56px)/1.2 var(--display); text-shadow: 3px 6px 7px #0004; }
 .about-wordmark span:first-child { align-self: flex-start; }
 .about-wordmark b { margin: .15em .08em; font-size: 1.8em; color: #913979; }
 .about-wordmark span:last-child { align-self: flex-end; }
@@ -90,6 +90,14 @@
   font-size: clamp(15px, 1.172vw, 18.3px);
   container-type: inline-size;
 }
+.about-section .about-message p {
+  max-width: 84ch;
+  margin-inline: auto;
+  text-indent: 0;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.6;
+}
 .about-message h3 {
   display: flex;
   align-items: baseline;
@@ -121,7 +129,7 @@
   vertical-align: -.12em;
   background: url('../assets/images/message-b.svg') center / contain no-repeat;
 }
-.about-message span + span i { background-image: url('../assets/images/message-k.svg'); margin-right: .24em; }
+.about-message span + span i { background-image: url('../assets/images/message-k.svg'); margin-right: -.46em; }
 :lang(en) .about-message h3 { font-size: 3.05cqw; }
 @media (max-width: 1140px) {
   .about-page nav { grid-template-columns: repeat(3, 1fr); }

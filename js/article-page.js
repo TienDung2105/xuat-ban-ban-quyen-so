@@ -33,6 +33,13 @@ const englishPublishingStory = {
   ],
 };
 
+function photoCaption(text) {
+  // Separate the credit from the description even when both fit on one line.
+  const parts = text.trim().replace(/\s+\./g, '.').replace(/Nguồn:\s*/g, 'Nguồn: ')
+    .split(/\s+(?=\(?Nguồn:|\(Ảnh[: ])/);
+  return parts.map(part => '<span class="caption-part">' + escapeHtml(part) + '</span>').join(' ');
+}
+
 function renderBlock(block) {
   if (typeof block === 'string') {
     const text = escapeHtml(block);
@@ -42,7 +49,7 @@ function renderBlock(block) {
   if (block.image) {
     return '<figure><button type="button" class="open-photo" aria-haspopup="dialog">' +
       '<span class="sr-only">' + t('Phóng to ảnh', 'Enlarge image') + ' </span>' + img(block.image, block.caption) +
-      '</button><figcaption>' + escapeHtml(block.caption) + '</figcaption></figure>';
+      '</button><figcaption>' + photoCaption(block.caption) + '</figcaption></figure>';
   }
   return '<table>' + block.table.map((row, i) => {
     const cell = i ? 'td' : 'th';
@@ -56,15 +63,95 @@ function renderArticle(item, key) {
     blocks = [...englishPublishingStory.intro, {image: item.asset, caption: 'Minister Lâm Thị Phương Thanh addresses the National Assembly.'},
       ...englishPublishingStory.sections.flatMap(section => [{heading: section.title}, ...section.paragraphs])];
   }
-  const references = (item.refs || []).map(url => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
-    (key === 'sach-lau-tren-san' ? t('Xem video trên Facebook', 'Watch on Facebook') : new URL(url).hostname) + '</a>');
+  const videos = [];
+  const references = (item.refs || []).map(url => {
+    const source = new URL(url);
+    const isVideo = source.origin === 'https://www.facebook.com' && source.pathname === '/watch/' &&
+      /^\d+$/.test(source.searchParams.get('v'));
+    if (isVideo) {
+      const params = new URLSearchParams({href: url, show_text: 'false', autoplay: 'false', width: '720'});
+      videos.push('<iframe class="article-video" title="' + escapeHtml('Video – ' + item.title) +
+        '" src="https://www.facebook.com/plugins/video.php?' + escapeHtml(params.toString()) +
+        '" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>');
+    }
+    return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+      (isVideo ? t('Xem video trên Facebook', 'Watch on Facebook') : source.hostname) + '</a>';
+  });
   return '<header><h1>' + escapeHtml(item.title) + '</h1><div class="editorial-meta"><a href="' +
     categoryPage(item.section) + '">' + sectionNames[item.section] + '</a>' + credit(item) + '</div></header>' +
     '<div class="editorial-copy"><p class="editorial-lead">' + escapeHtml(item.excerpt) + '</p>' +
-    blocks.map(renderBlock).join('') +
+    blocks.map(renderBlock).join('') + videos.join('') +
     (references.length ? '<p class="editorial-source">' + references.join(' · ') + '</p>' : '') + '</div>' +
     '<section class="editorial-keywords"><h2>' + t('Từ khóa', 'Keywords') + '</h2><ul>' +
     item.tags.map(tag => '<li><a href="' + searchPage('#' + tag) + '">#' + escapeHtml(tag) + '</a></li>').join('') + '</ul></section>';
+}
+
+function setupArticleShare(comments) {
+  const header = comments.closest('article').querySelector('header');
+  const title = header.querySelector('h1').textContent.trim();
+  const base = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:'
+    ? 'https://tiendung2105.github.io/xuat-ban-ban-quyen-so/' : location.href;
+  const url = new URL(localizedUrl(articlePage(comments.dataset.articleComments)), base).href;
+  const link = encodeURIComponent(url);
+  const subject = encodeURIComponent(title);
+  const row = document.createElement('div');
+  row.className = 'article-share';
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', t('Chia sẻ bài viết', 'Share article'));
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+
+  function control(key, label, action) {
+    const button = document.createElement(typeof action === 'string' ? 'a' : 'button');
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = icon(key);
+    if (typeof action === 'string') {
+      button.href = action;
+      if (action.startsWith('https:')) {
+        button.target = '_blank';
+        button.rel = 'noopener noreferrer';
+      }
+    } else {
+      button.type = 'button';
+      button.addEventListener('click', action);
+    }
+    row.append(button);
+  }
+
+  let timer;
+  function notice(message) {
+    clearTimeout(timer);
+    status.textContent = message;
+    timer = setTimeout(() => { status.textContent = ''; }, 3500);
+  }
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      notice(t('Đã sao chép liên kết', 'Link copied'));
+    } catch {
+      window.prompt(t('Sao chép liên kết bài viết', 'Copy article link'), url);
+    }
+  }
+  control('facebook', t('Chia sẻ lên Facebook', 'Share on Facebook'), 'https://www.facebook.com/sharer/sharer.php?u=' + link);
+  control('telegram', t('Chia sẻ qua Telegram', 'Share via Telegram'), 'https://t.me/share/url?url=' + link + '&text=' + subject);
+  control('mail', t('Gửi qua email', 'Send by email'), 'mailto:?subject=' + subject + '&body=' + link);
+  control('link', t('Sao chép liên kết', 'Copy link'), copyLink);
+  if (navigator.share) {
+    control('share', t('Chia sẻ qua ứng dụng khác', 'Share via other apps'), async () => {
+      try {
+        await navigator.share({title, url});
+      } catch (error) {
+        if (error.name !== 'AbortError') notice(t('Hãy dùng nút sao chép liên kết.', 'Use the copy link button.'));
+      }
+    });
+  }
+  control('comment', t('Viết ý kiến', 'Write a comment'), () => {
+    comments.scrollIntoView({block: 'center'});
+    comments.querySelector('textarea').focus({preventScroll: true});
+  });
+  row.append(status);
+  header.append(row);
 }
 
 function setupPhotoViewer(article) {
@@ -107,7 +194,7 @@ function setupPhotoViewer(article) {
     };
     image.alt = source.alt;
     image.src = source.src;
-    caption.textContent = photos[current].nextElementSibling.textContent;
+    caption.replaceChildren(...photos[current].nextElementSibling.cloneNode(true).childNodes);
     caption.scrollTop = 0;
     viewer.querySelector('.photo-nav span').textContent = (current + 1) + ' / ' + photos.length;
   }

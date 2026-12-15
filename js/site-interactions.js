@@ -89,7 +89,7 @@ function quoteOfTheDay() {
   const text = t(vi, en);
   const passage = isParaphrase ? '<p class="quote-text">' + text + '</p>' :
     '<blockquote cite="' + sourceUrl + '">' + text + '</blockquote>';
-  return '<figure class="book-quote daily-quote"><div class="daily-quote-copy"><h2>' +
+  return '<figure class="book-quote daily-quote' + (text.length > 75 ? ' daily-quote-long' : '') + '"><div class="daily-quote-copy"><h2>' +
     t('Câu nói mỗi ngày', 'Quote of the day') + '</h2>' + passage +
     '</div><figcaption><strong>' + author + '</strong> · ' + t(roleVi, roleEn) +
     (isParaphrase ? ' · ' + t('Diễn giải', 'Paraphrase') : '') +
@@ -100,35 +100,71 @@ function feedbackPageContent() {
   const topics = [['Sách và xuất bản phẩm điện tử', 'Books and digital publications'], ['Bài viết và tài liệu', 'Articles and documents'],
     ['Hình ảnh và thiết kế', 'Images and design'], ['Âm thanh và video', 'Audio and video'], ['Khác', 'Other']];
   const mapAddress = encodeURIComponent('10 Đường Thành, Hoàn Kiếm, Hà Nội');
-  return '<div class="shell feedback-page"><section class="feedback-intro"><h1>' + t('Phản ánh & Hỏi đáp', 'Reports & FAQs') +
-    '</h1><p>' + t('Chung tay bảo vệ bản quyền nội dung số', 'Help protect copyright online') +
-    '</p><nav aria-label="' + t('Trong trang', 'On this page') + '"><a href="#gui-phan-anh">' + t('Gửi phản ánh', 'Report an issue') +
-    '</a><a href="#hoi-dap">' + t('Câu hỏi thường gặp', 'Frequently asked questions') + '</a></nav></section>' +
-    '<section class="report-panel" aria-labelledby="gui-phan-anh"><h2 id="gui-phan-anh">' + t('Gửi phản ánh', 'Report an issue') +
-    '</h2><p>' + t('Mô tả hành vi có dấu hiệu xâm phạm bản quyền để soạn email phản ánh.', 'Describe the suspected copyright infringement to prepare a report by email.') + '</p>' +
-    '<form id="report-form"><fieldset><legend>' + t('Thông tin phản ánh', 'Report details') + '</legend><div class="report-grid">' +
-    '<label>' + t('Loại nội dung (bắt buộc)', 'Content type (required)') + '<select name="type" required><option value="">' +
-    t('Chọn loại nội dung', 'Choose a content type') + '</option>' + topics.map((topic) =>
-      '<option value="' + topic[0] + '">' + t(...topic) + '</option>').join('') + '</select></label>' +
-    '<label>' + t('Đường dẫn liên quan', 'Related link') + '<input name="link" type="url" maxlength="300" placeholder="https://…"></label>' +
-    '<label class="report-full">' + t('Mô tả sự việc (bắt buộc)', 'Describe what happened (required)') +
-    '<textarea name="description" required maxlength="1000" rows="5" aria-describedby="report-count"></textarea><small id="report-count">0/1000</small></label>' +
-    '<label class="report-evidence report-full">' + t('Minh chứng (tùy chọn)', 'Supporting evidence (optional)') +
-    '<input type="file" name="evidence" accept=".jpg,.jpeg,.png,.pdf" aria-describedby="report-file-help"><small id="report-file-help">' +
-    t('JPG, PNG hoặc PDF (tối đa 10 MB). Đính kèm tệp trong ứng dụng email khi gửi.', 'JPG, PNG or PDF (up to 10 MB). Attach the file in your email app before sending.') +
-    '</small></label></div></fieldset><fieldset><legend>' + t('Thông tin người gửi', 'Your details') + '</legend><div class="report-grid" id="report-contact">' +
-    '<label>' + t('Họ và tên', 'Full name') + '<input name="name" maxlength="100" autocomplete="name"></label><label>' +
-    t('Email liên hệ', 'Contact email') + '<input type="email" name="email" maxlength="254" autocomplete="email"></label></div>' +
-    '<label class="report-optional"><input type="checkbox" name="omit"> ' + t('Không đưa tên và email liên hệ vào nội dung', 'Omit my name and contact email from the message') + '</label></fieldset>' +
-    '<div class="report-actions"><button type="reset">' + t('Đặt lại', 'Reset') + '</button><button type="submit">' + t('Soạn email phản ánh', 'Prepare report email') +
-    '</button></div><p id="report-status" role="status"></p><div class="report-draft" hidden><label>' + t('Nội dung email', 'Email draft') +
-    '<textarea readonly rows="7"></textarea></label><a class="tool-link" data-email-draft>' + t('Mở ứng dụng email', 'Open email app') + '</a></div></form>' +
-    '<p><a class="tool-link" href="' + officialFeedback + '" target="_blank" rel="noopener noreferrer">' +
-    t('Mở biểu mẫu chính thức của Trung tâm Bản quyền số Việt Nam', 'Open the official Vietnam Digital Copyright Center form') +
-    '</a></p></section><section class="feedback-faq" aria-labelledby="hoi-dap"><h2 id="hoi-dap">' +
+  const paths = {
+    book: 'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',
+    link: 'M10 14L14 10M9 10L14 5A4 4 0 1 1 20 11L16 15M15 14L10 19A4 4 0 1 1 4 13L8 9',
+    pen: 'M3 21L5 15L17 3L21 7L9 19ZM14 6L18 10',
+    upload: 'M7 19H6A5 5 0 0 1 5 9A7 7 0 0 1 19 10A4.5 4.5 0 0 1 18 19H17M12 21V10M8 14L12 10L16 14',
+    user: 'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21A8 7 0 0 1 20 21',
+    mail: 'M2 4H22V20H2ZM2 5L12 13L22 5',
+    reset: 'M3 4V10H9M3 10A9 9 0 1 1 4 17',
+    send: 'M2 10L22 2L14 22L11 13ZM11 13L22 2'
+  };
+  const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+  return `<div class="shell feedback-page">
+    <section class="report-panel" id="gui-phan-anh" aria-labelledby="report-title">
+      <div class="feedback-intro">
+        <h1 id="report-title">${t('Gửi phản ánh','Report an issue')}</h1>
+        <p>${t('Chung tay bảo vệ bản quyền nội dung số','Help protect copyright online')}</p>
+        <div>${t('Hãy mô tả dấu hiệu xâm phạm bản quyền mà bạn phát hiện. Bạn có thể kiểm tra nội dung trước khi gửi qua email.', 'Describe the suspected copyright infringement. You can review your report before sending it by email.')}</div>
+      </div>
+      <form id="report-form">
+        <fieldset>
+          <legend><b>1</b>${t('Thông tin phản ánh','Report details')}</legend>
+          <div class="report-grid">
+            <label><span>${t('Loại nội dung vi phạm','Content type')} <em>(*)</em></span>
+              <span class="report-control">${icon('book')}<select name="type" required>
+                <option value="">${t('Chọn loại nội dung','Choose a content type')}</option>
+                ${topics.map(topic => `<option value="${topic[0]}">${t(...topic)}</option>`).join('')}
+              </select></span>
+            </label>
+            <label>${t('Đường dẫn liên quan (nếu có)','Related link (optional)')}
+              <span class="report-control">${icon('link')}<input name="link" type="url" maxlength="300" placeholder="${t('Nhập đường dẫn…','Enter a URL…')}"></span>
+            </label>
+            <label class="report-full"><span>${t('Mô tả sự việc','Describe what happened')} <em>(*)</em></span>
+              <span class="report-control">${icon('pen')}<textarea name="description" required maxlength="1000" rows="3" placeholder="${t('Mô tả chi tiết hành vi vi phạm…','Describe the suspected infringement…')}" aria-describedby="report-count"></textarea><small id="report-count">0/1000</small></span>
+            </label>
+            <label class="report-full">${t('Minh chứng (tùy chọn)','Supporting evidence (optional)')}
+              <span class="report-evidence">${icon('upload')}
+                <input type="file" name="evidence" accept=".jpg,.jpeg,.png,.pdf" aria-describedby="report-file-help">
+                <span><span id="report-filename">${t('Kéo thả tệp vào đây hoặc <strong>chọn tệp</strong>','Drop a file here or <strong>choose a file</strong>')}</span>
+                <small id="report-file-help">${t('Hỗ trợ JPG, PNG, PDF (tối đa 10 MB)','JPG, PNG, PDF (up to 10 MB)')}</small></span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><b>2</b>${t('Thông tin người gửi','Your details')}</legend>
+          <div class="report-grid" id="report-contact">
+            <label>${t('Họ và tên','Full name')}<span class="report-control">${icon('user')}<input name="name" maxlength="100" autocomplete="name" placeholder="${t('Nhập họ tên','Your name')}"></span></label>
+            <label>${t('Email liên hệ','Contact email')}<span class="report-control">${icon('mail')}<input type="email" name="email" maxlength="254" autocomplete="email" placeholder="${t('Nhập email','Your email')}"></span></label>
+            <label class="report-optional"><input type="checkbox" name="omit" aria-describedby="report-note">${t('Ẩn thông tin','Omit details')}</label>
+          </div>
+        </fieldset>
+        <div class="report-actions">
+          <button type="reset">${icon('reset')}${t('Đặt lại','Reset')}</button>
+          <button type="submit">${icon('send')}${t('Soạn email phản ánh','Prepare report email')}</button>
+        </div>
+        <p id="report-status" role="status"></p>
+        <div class="report-draft" hidden><label>${t('Nội dung email','Email draft')}
+          <textarea readonly rows="7"></textarea></label><a class="tool-link" data-email-draft>${t('Mở ứng dụng email','Open email app')}</a>
+        </div>
+        <p id="report-note">${t('<strong>Lưu ý</strong> Khi ẩn thông tin, tên và email sẽ được bỏ khỏi nội dung thư. Người nhận vẫn thấy địa chỉ gửi.','<strong>Note</strong> Omitting details removes your name and email from the message body. The sending address remains visible.')}</p>
+      </form>` +
+    '</section><section class="feedback-faq" aria-labelledby="hoi-dap"><h2 id="hoi-dap">' +
     t('Câu hỏi thường gặp', 'Frequently asked questions') + '</h2>' +
-    copyrightFaq.map(({question, answer, source}) => '<details><summary>' + t(...question) + '</summary><p>' +
-      t(...answer) + ' ' + referenceLink(source) + '</p></details>').join('') +
+    reportFaq.map(({question, answer}) => '<details><summary>' + t(...question) + '</summary><p>' +
+      t(...answer) + '</p></details>').join('') +
     '</section><section class="feedback-map" aria-labelledby="map-title"><h2 id="map-title">' +
     t('Cục Xuất bản và Thư viện', 'Authority of Publication and Library') + '</h2><p>' +
     t('Số 10 phố Đường Thành, Hoàn Kiếm, Hà Nội', '10 Đường Thành Street, Hoàn Kiếm, Hanoi') +
@@ -154,7 +190,11 @@ function wireReport() {
     link.removeAttribute('href');
     status.textContent = '';
   };
+  const fileLabel = form.querySelector('#report-filename');
+  const filePrompt = fileLabel.innerHTML;
   const updateInputs = () => {
+    if (evidence.files.length) fileLabel.textContent = evidence.files[0].name;
+    else fileLabel.innerHTML = filePrompt;
     count.textContent = description.value.length + '/1000';
     name.disabled = contactEmail.disabled = omit.checked;
   };

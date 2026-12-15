@@ -1,15 +1,16 @@
 // TIN BÀI XB&BQS — Google Docs, 14/12/2026
 const articles = {
   "ban-quyen-dien-tu": {
+    "thumbnail": "thumbs/ban-quyen-dien-tu",
     "section": "tieu-diem",
     "title": "Bảo vệ bản quyền xuất bản số trước yêu cầu hoàn thiện pháp luật",
-    "author": "Thu Phương",
+    "author": "An Khê",
     "tags": [
       "Bản quyền xuất bản số",
-      "LuatBanQuyenTacGia",
-      "QuyenTacGia",
-      "BanQuyenAI",
-      "XuatBanDienTu"
+      "Luật bản quyền tác giả",
+      "Quyền tác giả",
+      "Bản quyền AI",
+      "Xuất bản điện tử"
     ],
     "excerpt": "Định hướng xây dựng Luật Bản quyền tác giả độc lập đang mở ra cơ hội hoàn thiện cơ chế bảo vệ quyền đối với xuất bản phẩm điện tử. Trong bối cảnh trí tuệ nhân tạo và các nền tảng phân phối trực tuyến phát triển nhanh chóng, việc xác lập quyền, quản lý phạm vi khai thác tác phẩm và bảo đảm lợi ích của các chủ thể trong ngành xuất bản đặt ra nhiều yêu cầu mới.",
     "asset": "doc-19",
@@ -55,15 +56,16 @@ const articles = {
     ]
   },
   "manga-viet-nhat": {
+    "thumbnail": "thumbs/manga-viet-nhat",
     "section": "tieu-diem",
     "title": "Việt Nam - Nhật Bản tăng cường hợp tác bảo vệ bản quyền truyện tranh số",
-    "author": "Thu Phương",
+    "author": "Minh Khuê",
     "tags": [
-      "BanQuyenTruyenTranh",
-      "BanQuyenSo",
+      "Bản quyền truyện tranh",
+      "Bản quyền số",
       "Manga",
-      "XuatBanSo",
-      "VietNamNhatBan"
+      "Xuất bản số",
+      "Việt Nam – Nhật Bản"
     ],
     "excerpt": "Việt Nam và Nhật Bản tiếp tục đẩy mạnh hợp tác bảo hộ quyền tác giả trên môi trường số, trong đó việc xử lý các trang web phát tán truyện tranh manga trái phép và phát triển kênh phân phối nội dung hợp pháp là những vấn đề được chú trọng. Đây cũng là cơ sở để bảo vệ quyền lợi của các nhà xuất bản và đơn vị nắm giữ bản quyền.",
     "asset": "doc-40",
@@ -97,14 +99,15 @@ const articles = {
     ]
   },
   "thi-truong-sach-dien-tu": {
+    "thumbnail": "thumbs/thi-truong-sach-dien-tu",
     "section": "tieu-diem",
     "title": "Tăng cường bảo vệ bản quyền, mở rộng thị trường sách điện tử",
-    "author": "Thu Phương",
+    "author": "Hoài Nam",
     "tags": [
-      "BanQuyenSachDienTu",
-      "XuatBanSo",
-      "SachDienTu",
-      "BanQuyenSo",
+      "Bản quyền sách điện tử",
+      "Xuất bản số",
+      "Sách điện tử",
+      "Bản quyền số",
       "Sachweb"
     ],
     "excerpt": "Những chuyển động trong hoạt động ký kết hợp đồng bản quyền và đầu tư nền tảng phát hành sách điện tử của Nhà xuất bản Tổng hợp TP.HCM cho thấy sự quan tâm ngày càng rõ đối với việc khai thác xuất bản phẩm số hợp pháp. Bảo vệ quyền lợi của tác giả đang trở thành một trong những điều kiện quan trọng để phát triển thị trường sách điện tử.",
@@ -149,15 +152,16 @@ const articles = {
     ]
   },
   "luat-xuat-ban": {
+    "thumbnail": "thumbs/luat-xuat-ban",
     "section": "tieu-diem",
     "title": "Luật Xuất bản sửa đổi tăng cường bảo vệ bản quyền trong kỷ nguyên AI",
-    "author": "Thu Phương",
+    "author": "Vân Trang",
     "tags": [
-      "LuatXuatBan",
-      "BanQuyenSo",
-      "AITrongXuatBan",
-      "XuatBanDienTu",
-      "QuyenTacGia"
+      "Luật Xuất bản",
+      "Bản quyền số",
+      "AI trong xuất bản",
+      "Xuất bản điện tử",
+      "Quyền tác giả"
     ],
     "excerpt": "Vừa qua, Quốc hội đã thông qua Luật sửa đổi, bổ sung một số điều của Luật Xuất bản với nhiều nội dung đáng chú ý về trách nhiệm khi ứng dụng trí tuệ nhân tạo (AI), bảo vệ quyền tác giả, quyền liên quan và đổi mới phương thức quản lý.",
     "asset": "doc-84",
@@ -208,15 +212,16 @@ const articles = {
     ]
   },
   "van-hoa-sach-so": {
+    "thumbnail": "thumbs/van-hoa-sach-so",
     "section": "tieu-diem",
     "title": "Ngành xuất bản thúc đẩy xây dựng văn hóa sử dụng sách số có bản quyền",
-    "author": "Thu Phương",
+    "author": "Hà Linh",
     "tags": [
-      "SachSoCoBanQuyen",
-      "BanQuyenSo",
-      "XuatBanDienTu",
-      "VanHoaBanQuyen",
-      "QuyenTacGia"
+      "Sách số có bản quyền",
+      "Bản quyền số",
+      "Xuất bản điện tử",
+      "Văn hóa bản quyền",
+      "Quyền tác giả"
     ],
     "excerpt": "Trước tình trạng xuất bản phẩm điện tử bị sao chép và phát tán trái phép trên nhiều nền tảng, các đơn vị xuất bản, phát hành đề xuất tăng cường ứng dụng công nghệ, hoàn thiện cơ chế thực thi và nâng cao nhận thức của người dùng về trách nhiệm sử dụng sách số có bản quyền.",
     "asset": "doc-124",
@@ -263,14 +268,15 @@ const articles = {
     ]
   },
   "vilib": {
+    "thumbnail": "thumbs/vilib",
     "section": "tieu-diem",
     "title": "ViLIB phát triển mô hình sách điện tử gắn với quyền lợi tác giả",
-    "author": "Thu Phương",
+    "author": "Nhật Huy",
     "tags": [
-      "BanQuyenSachDienTu",
-      "XuatBanSo",
-      "QuyenTacGia",
-      "ThuVienSo",
+      "Bản quyền sách điện tử",
+      "Xuất bản số",
+      "Quyền tác giả",
+      "Thư viện số",
       "ViLIB"
     ],
     "excerpt": "Nền tảng Thư viện số Việt Nam (ViLIB) công bố mô hình phân phối sách điện tử cho phép tác giả giữ bản quyền và nhận tiền từ mỗi lượt mượn sách có phí. Phương thức khai thác này mở rộng khả năng tiếp cận xuất bản phẩm điện tử, đồng thời tạo thêm cơ hội thu nhập cho người sáng tạo trên môi trường số.",
@@ -314,15 +320,16 @@ const articles = {
     ]
   },
   "hoc-lieu-so": {
+    "thumbnail": "thumbs/hoc-lieu-so",
     "section": "tieu-diem",
     "title": "Việt Nam xây dựng khung bản quyền cho hệ thống học liệu số quốc gia",
-    "author": "Thu Phương",
+    "author": "Khánh Ngân",
     "tags": [
-      "BanQuyenHocLieuSo",
-      "HocLieuSo",
-      "QuyenTacGia",
-      "XuatBanGiaoDuc",
-      "BanQuyenSo"
+      "Bản quyền học liệu số",
+      "Học liệu số",
+      "Quyền tác giả",
+      "Xuất bản giáo dục",
+      "Bản quyền số"
     ],
     "excerpt": "Đề án Hệ thống học liệu số quốc gia đối với giáo dục phổ thông được phê duyệt tháng 10/2026 đặt ra nhiệm vụ xây dựng cơ chế quản lý bản quyền, xác định quyền sở hữu và quyền sử dụng học liệu. Đây là bước tiến trong việc mở rộng khả năng tiếp cận tri thức số trên cơ sở bảo đảm quyền lợi của các chủ thể sáng tạo.",
     "asset": "doc-172",
@@ -360,15 +367,16 @@ const articles = {
     ]
   },
   "du-lieu-ai": {
+    "thumbnail": "thumbs/du-lieu-ai",
     "section": "tieu-diem",
     "title": "Bản quyền sách trước những quy định mới về dữ liệu huấn luyện AI",
-    "author": "Thu Phương",
+    "author": "Đức Minh",
     "tags": [
-      "BanQuyenAI",
-      "DuLieuHuanLuyenAI",
-      "BanQuyenSach",
-      "QuyenTacGia",
-      "XuatBanSo"
+      "Bản quyền AI",
+      "Dữ liệu huấn luyện AI",
+      "Bản quyền sách",
+      "Quyền tác giả",
+      "Xuất bản số"
     ],
     "excerpt": "Những quy định được bổ sung trong năm 2026 về sử dụng văn bản và dữ liệu để huấn luyện trí tuệ nhân tạo đang mở ra hướng tiếp cận mới đối với bản quyền xuất bản. Việc khai thác sách làm nguồn dữ liệu phát triển công nghệ đặt ra yêu cầu bảo đảm quyền lợi của tác giả, nhà xuất bản và các chủ thể quyền.",
     "asset": "doc-198",
@@ -411,15 +419,16 @@ const articles = {
     ]
   },
   "nxb-giao-duc": {
+    "thumbnail": "thumbs/nxb-giao-duc",
     "section": "tieu-diem",
     "title": "Nhà xuất bản Giáo dục Việt Nam mở rộng hợp tác bản quyền học liệu số",
-    "author": "Thu Phương",
+    "author": "Bảo Trâm",
     "tags": [
-      "NXBGiaoDuc",
-      "BanQuyenHocLieu",
-      "HopTacBanQuyen",
-      "XuatBanSo",
-      "HocLieuSo"
+      "NXB Giáo dục",
+      "Bản quyền học liệu",
+      "Hợp tác bản quyền",
+      "Xuất bản số",
+      "Học liệu số"
     ],
     "excerpt": "Những hoạt động hợp tác trong nước và quốc tế của Nhà xuất bản Giáo dục Việt Nam trong năm 2026 đang mở rộng cơ hội phát triển sách điện tử, trao đổi bản quyền và khai thác học liệu số. Cùng với đó, việc bảo đảm quyền đối với nội dung giáo dục trở thành yêu cầu quan trọng trong quá trình xây dựng hệ sinh thái xuất bản hiện đại.",
     "asset": "doc-226",
@@ -464,15 +473,16 @@ const articles = {
     ]
   },
   "thu-nhap-tac-gia": {
+    "thumbnail": "thumbs/thu-nhap-tac-gia",
     "section": "tieu-diem",
     "title": "Mở rộng nguồn thu bản quyền cho tác giả trên thị trường sách số",
-    "author": "Thu Phương",
+    "author": "Quỳnh Lam",
     "tags": [
-      "BanQuyenSachDienTu",
-      "TienBanQuyen",
-      "QuyenTacGia",
-      "XuatBanSo",
-      "PhatHanhSachSo"
+      "Bản quyền sách điện tử",
+      "Tiền bản quyền",
+      "Quyền tác giả",
+      "Xuất bản số",
+      "Phát hành sách số"
     ],
     "excerpt": "Sự phát triển của các nền tảng phát hành sách điện tử tại Việt Nam đang mở ra nhiều phương thức khai thác bản quyền mới. Bên cạnh nguồn thu từ xuất bản và phát hành sách truyền thống, tác giả có thêm cơ hội nhận tiền bản quyền thông qua hoạt động cấp phép nội dung, phân phối trực tuyến và cho mượn sách điện tử có phí.",
     "asset": "doc-254",
@@ -514,9 +524,10 @@ const articles = {
     ]
   },
   "tac-pham-mien-phi": {
+    "thumbnail": "thumbs/tac-pham-mien-phi",
     "section": "hanh-lang-phap-ly",
     "title": "Tác phẩm được đăng tải miễn phí trên Internet, liệu ai cũng được quyền sử dụng?",
-    "author": "Hải Nam",
+    "author": "Trúc Anh",
     "tags": [
       "Bản quyền",
       "Quyền tác giả",
@@ -577,9 +588,10 @@ const articles = {
     ]
   },
   "bia-sach-ai": {
+    "thumbnail": "thumbs/bia-sach-ai",
     "section": "hanh-lang-phap-ly",
     "title": "Cần lưu ý gì về bản quyền khi dùng bìa sách do AI tạo ra?",
-    "author": "Mai Phương",
+    "author": "Thiên An",
     "tags": [
       "AI",
       "Bản quyền",
@@ -637,9 +649,10 @@ const articles = {
     ]
   },
   "ai-viet-sach": {
+    "thumbnail": "thumbs/ai-viet-sach",
     "section": "hanh-lang-phap-ly",
     "title": "AI viết sách, ai là tác giả?",
-    "author": "Hà Chi",
+    "author": "Hải Đăng",
     "tags": [
       "AI",
       "Xuất bản",
@@ -712,9 +725,10 @@ const articles = {
     ]
   },
   "giong-doc-ai": {
+    "thumbnail": "thumbs/giong-doc-ai",
     "section": "hanh-lang-phap-ly",
     "title": "Bản quyền đối với sách nói sử dụng giọng đọc nhân tạo được xác định ra sao?",
-    "author": "Hải Nam",
+    "author": "Mai Chi",
     "tags": [
       "Sách nói",
       "AI",
@@ -767,9 +781,10 @@ const articles = {
     ]
   },
   "khung-tien-ban-quyen": {
+    "thumbnail": "thumbs/khung-tien-ban-quyen",
     "section": "hanh-lang-phap-ly",
     "title": "Những quy định mới về khung tiền bản quyền đối với sách từ 1/9",
-    "author": "Trà My",
+    "author": "Ngọc Vy",
     "tags": [
       "Bản quyền",
       "Xuất bản số",
@@ -904,9 +919,10 @@ const articles = {
     ]
   },
   "phat-hanh-ebook": {
+    "thumbnail": "thumbs/phat-hanh-ebook",
     "section": "hanh-lang-phap-ly",
     "title": "Phát hành sách điện tử trên nền tảng trực tuyến cần tuân thủ quy định nào?",
-    "author": "Hải Minh",
+    "author": "Gia Hưng",
     "tags": [
       "Sách điện tử",
       "Xuất bản",
@@ -966,9 +982,10 @@ const articles = {
     ]
   },
   "de-xuat-phat-ebook": {
+    "thumbnail": "thumbs/de-xuat-phat-ebook",
     "section": "hanh-lang-phap-ly",
     "title": "Đề xuất phạt 20 triệu khi chia sẻ ebook lậu: “đòn bẩy cho xuất bản số”",
-    "author": "Quỳnh Anh",
+    "author": "Mộc Miên",
     "tags": [
       "Ebook",
       "Xuất bản số",
@@ -1016,9 +1033,10 @@ const articles = {
     ]
   },
   "luat-xuat-ban-ky-nguyen-so": {
+    "thumbnail": "thumbs/luat-xuat-ban-ky-nguyen-so",
     "section": "hanh-lang-phap-ly",
     "title": "Luật Xuất bản phải trở thành “lá chắn” chiến lược trong kỷ nguyên số",
-    "author": "Minh Quân",
+    "author": "Tuấn Khang",
     "tags": [
       "Luật Xuất bản",
       "Quốc hội",
@@ -1053,9 +1071,10 @@ const articles = {
     ]
   },
   "hanh-lang-xuat-ban": {
+    "thumbnail": "thumbs/hanh-lang-xuat-ban",
     "section": "hanh-lang-phap-ly",
     "title": "Hành lang pháp lý kiến tạo cho ngành xuất bản trong kỷ nguyên số",
-    "author": "Minh Anh",
+    "author": "Linh Đan",
     "tags": [
       "Xuất bản",
       "Kỷ nguyên số"
@@ -1160,9 +1179,10 @@ const articles = {
     ]
   },
   "phan-chia-quyen": {
+    "thumbnail": "thumbs/phan-chia-quyen",
     "section": "hanh-lang-phap-ly",
     "title": "Quyền sở hữu bản quyền được phân chia như thế nào?",
-    "author": "Hải Nam",
+    "author": "Thảo Ly",
     "tags": [
       "Bản quyền",
       "Xuất bản số",
@@ -1213,9 +1233,10 @@ const articles = {
     ]
   },
   "sach-noi-lau": {
+    "thumbnail": "thumbs/sach-noi-lau",
     "section": "diem-nong",
     "title": "Vi phạm bản quyền sách nói trên môi trường số: gỡ hôm trước, hôm sau lại xuất hiện",
-    "author": "Tình Lê",
+    "author": "Bảo Châu",
     "tags": [
       "Môi trường số",
       "Bản quyền",
@@ -1272,9 +1293,10 @@ const articles = {
     ]
   },
   "sach-lau": {
+    "thumbnail": "thumbs/sach-lau",
     "section": "diem-nong",
     "title": "Xuất bản số “chậm lớn” vì sách lậu",
-    "author": "Thanh Mai",
+    "author": "Thanh Hà",
     "tags": [
       "Xuất bản số",
       "Bản quyền",
@@ -1307,9 +1329,10 @@ const articles = {
     ]
   },
   "nguoi-doc-sach-lau": {
+    "thumbnail": "thumbs/nguoi-doc-sach-lau",
     "section": "diem-nong",
     "title": "“Cuộc di cư” của người đọc sách lậu",
-    "author": "Thu Trang",
+    "author": "Anh Thư",
     "tags": [
       "Sách lậu",
       "Bản quyền",
@@ -1347,9 +1370,10 @@ const articles = {
     ]
   },
   "manga-lau": {
+    "thumbnail": "thumbs/manga-lau",
     "section": "diem-nong",
     "title": "10 trang manga lậu thì khoảng tám trang từ Việt Nam",
-    "author": "Hoàng Hương",
+    "author": "Diệu Nhi",
     "tags": [
       "Quyền tác giả",
       "Bản quyền",
@@ -1376,9 +1400,10 @@ const articles = {
     ]
   },
   "harry-potter": {
+    "thumbnail": "thumbs/harry-potter",
     "section": "diem-nong",
     "title": "Nhà xuất bản bộ truyện Harry Potter nhận bồi thường hơn 9 triệu USD từ Anthropic",
-    "author": "Hữu Tiến",
+    "author": "Đình Phong",
     "tags": [
       "Anthropic",
       "AI",
@@ -1401,9 +1426,10 @@ const articles = {
     ]
   },
   "sach-dien-tu-lau": {
+    "thumbnail": "thumbs/sach-dien-tu-lau",
     "section": "diem-nong",
     "title": "Khởi tố 3 đối tượng bán sách điện tử tiếng anh lậu",
-    "author": "Tuyết Mai",
+    "author": "Yến Nhi",
     "tags": [
       "Sách điện tử",
       "Số hóa",
@@ -1438,7 +1464,7 @@ const articles = {
   "sach-lau-tren-san": {
     "section": "diem-nong",
     "title": "Các đầu sách vi phạm bản quyền đang xuất hiện ngày càng nhiều trên các sàn thương mại điện tử và mạng xã hội",
-    "author": "",
+    "author": "Hồng Vân",
     "tags": [
       "Vi phạm bản quyền",
       "Bản quyền sách",
@@ -1453,9 +1479,10 @@ const articles = {
     ]
   },
   "hau-qua-vi-pham": {
+    "thumbnail": "thumbs/hau-qua-vi-pham",
     "section": "diem-nong",
     "title": "Các trường hợp vi phạm bản quyền số và những hậu quả để lại",
-    "author": "Phùng Mến",
+    "author": "Tường Vi",
     "tags": [
       "Bản quyền số",
       "Mạng xã hội",
@@ -1472,9 +1499,10 @@ const articles = {
     ]
   },
   "xu-ly-43": {
+    "thumbnail": "thumbs/xu-ly-43",
     "section": "diem-nong",
     "title": "Xử lý 43 xuất bản phẩm vi phạm",
-    "author": "Phùng Mến",
+    "author": "Nguyên Vũ",
     "tags": [
       "Xuất bản phẩm",
       "Xử lý",
@@ -1491,9 +1519,10 @@ const articles = {
     ]
   },
   "apple-ai": {
+    "thumbnail": "thumbs/apple-ai",
     "section": "diem-nong",
     "title": "Apple bị cáo buộc mua sách giấy rồi số hóa để huấn luyện trí tuệ nhân tạo",
-    "author": "Phùng Mến",
+    "author": "Quốc Bảo",
     "tags": [
       "Anthropic",
       "Apple",
@@ -1519,9 +1548,10 @@ const articles = {
     ]
   },
   "thu-doan-xam-pham": {
+    "thumbnail": "thumbs/thu-doan-xam-pham",
     "section": "diem-nong",
     "title": "Thủ đoạn tinh vi xâm phạm bản quyền số trong lĩnh vực xuất bản",
-    "author": "Phùng Mến",
+    "author": "Phương Nghi",
     "tags": [
       "Bản quyền số",
       "Xuất bản",
@@ -1538,11 +1568,12 @@ const articles = {
     ]
   },
   "dau-hieu-phat-tan": {
+    "thumbnail": "thumbs/dau-hieu-phat-tan",
     "section": "la-chan-so",
     "title": "6 dấu hiệu nhận biết xuất bản phẩm số bị phát tán trái phép",
-    "author": "Mai Thoa",
+    "author": "Hạ Uyên",
     "tags": [
-      "Lá Chắn Số",
+      "Lá chắn số",
       "Bảo vệ bản quyền",
       "Xuất bản số",
       "Nhận diện vi phạm",
@@ -1560,9 +1591,10 @@ const articles = {
     ]
   },
   "bao-ve-ban-quyen": {
+    "thumbnail": "thumbs/bao-ve-ban-quyen",
     "section": "la-chan-so",
     "title": "Bảo vệ bản quyền xuất bản số trước sức ép từ Internet",
-    "author": "Bích Việt - Quang Hưng",
+    "author": "Duy Khánh",
     "tags": [
       "Bảo vệ bản quyền số",
       "Bản quyền xuất bản",
@@ -1616,9 +1648,10 @@ const articles = {
     ]
   },
   "drm": {
+    "thumbnail": "thumbs/drm",
     "section": "la-chan-so",
     "title": "DRM là gì? Công nghệ kiểm soát quyền sử dụng nội dung số",
-    "author": "Mai Thoa",
+    "author": "Thanh Tùng",
     "tags": [
       "DRM",
       "Bảo vệ bản quyền",
@@ -1672,11 +1705,12 @@ const articles = {
     ]
   },
   "watermark": {
+    "thumbnail": "thumbs/watermark",
     "section": "la-chan-so",
     "title": "Watermark số: giải pháp nhận diện và truy vết nội dung số",
-    "author": "Mai Thoa",
+    "author": "Hoàng Yến",
     "tags": [
-      "Watermark Số",
+      "Watermark số",
       "Bảo vệ bản quyền",
       "Bản quyền số",
       "Nội dung số",
@@ -1754,9 +1788,10 @@ const articles = {
     ]
   },
   "blockchain": {
+    "thumbnail": "thumbs/blockchain",
     "section": "la-chan-so",
     "title": "Blockchain: giải pháp mới trong quản lý và bảo vệ bản quyền nội dung số",
-    "author": "An Nhiên",
+    "author": "Minh Triết",
     "tags": [
       "Blockchain",
       "Bản quyền số",
@@ -1800,14 +1835,15 @@ const articles = {
     ]
   },
   "nam-buoc-bao-ve": {
+    "thumbnail": "thumbs/nam-buoc-bao-ve",
     "section": "la-chan-so",
     "title": "5 bước thiết lập lá chắn bản quyền cho nội dung số",
-    "author": "Mai Thoa",
+    "author": "Thùy Dương",
     "tags": [
       "Bảo vệ bản quyền",
       "Bản quyền số",
       "Nội dung số",
-      "Watermark Số",
+      "Watermark số",
       "DRM",
       "Bảo vệ nội dung số",
       "An toàn số"
@@ -1823,9 +1859,10 @@ const articles = {
     ]
   },
   "cong-cu-tim-kiem": {
+    "thumbnail": "thumbs/cong-cu-tim-kiem",
     "section": "la-chan-so",
     "title": "5 công cụ miễn phí hỗ trợ tìm và loại bỏ nội dung bị đánh cắp một cách hiệu quả",
-    "author": "Giang Nguyễn",
+    "author": "Hải Yến",
     "tags": [
       "Bảo vệ bản quyền số",
       "Nội dung số",
@@ -1891,13 +1928,14 @@ const articles = {
     ]
   },
   "la-chan-xuat-ban": {
+    "thumbnail": "thumbs/la-chan-xuat-ban",
     "section": "la-chan-so",
     "title": "“Lá chắn số” bảo vệ bản quyền xuất bản",
-    "author": "Mai Lữ",
+    "author": "Nam Phong",
     "tags": [
       "Lá chắn số",
       "Bảo vệ bản quyền",
-      "Bản quyền Xuất bản",
+      "Bản quyền xuất bản",
       "Xuất bản số",
       "Lá chắn công nghệ"
     ],
@@ -1931,9 +1969,10 @@ const articles = {
     ]
   },
   "cong-nghe-ban-quyen": {
+    "thumbnail": "thumbs/cong-nghe-ban-quyen",
     "section": "la-chan-so",
     "title": "Bảo vệ bản quyền số bằng công nghệ, mở rộng cơ hội khai thác nội dung số",
-    "author": "Khánh Hòa",
+    "author": "Quang Vinh",
     "tags": [
       "Bảo vệ bản quyền số",
       "DRM",
@@ -1982,9 +2021,10 @@ const articles = {
     ]
   },
   "thi-truong-ban-quyen": {
+    "thumbnail": "thumbs/thi-truong-ban-quyen",
     "section": "la-chan-so",
     "title": "Giải pháp làm sạch thị trường bản quyền sách",
-    "author": "Thúy Hạnh - Xuân Mai",
+    "author": "Ánh Dương",
     "tags": [
       "Bảo vệ bản quyền",
       "Bản quyền số",
@@ -2043,9 +2083,10 @@ const articles = {
     ]
   },
   "la-chan-mem": {
+    "thumbnail": "thumbs/la-chan-mem",
     "section": "goc-nhin-chuyen-gia",
     "title": "Bảo vệ bản quyền số: lá chắn mềm của ngành xuất bản",
-    "author": "Thúy Quỳnh",
+    "author": "Thảo Nguyên",
     "tags": [
       "Bản quyền số",
       "Xuất bản",
@@ -2099,9 +2140,10 @@ const articles = {
     ]
   },
   "kien-nghi-phap-luat": {
+    "thumbnail": "thumbs/kien-nghi-phap-luat",
     "section": "goc-nhin-chuyen-gia",
     "title": "Chuyên gia kiến nghị hoàn thiện pháp luật về bản quyền số trong lĩnh vực xuất bản",
-    "author": "Minh Anh",
+    "author": "Trọng Nghĩa",
     "tags": [
       "Bản quyền số",
       "Xuất bản",
@@ -2160,9 +2202,10 @@ const articles = {
     ]
   },
   "thach-thuc-xuat-ban": {
+    "thumbnail": "thumbs/thach-thuc-xuat-ban",
     "section": "goc-nhin-chuyen-gia",
     "title": "Ngành xuất bản số có đang “thoi thóp” vì bản quyền?",
-    "author": "Kiều Anh",
+    "author": "Kim Ngân",
     "tags": [
       "Bản quyền số",
       "Xuất bản",
@@ -2218,9 +2261,10 @@ const articles = {
     ]
   },
   "quan-tri-chu-dong": {
+    "thumbnail": "thumbs/quan-tri-chu-dong",
     "section": "goc-nhin-chuyen-gia",
     "title": "Chuyên gia đề xuất mô hình quản trị chủ động trong bảo vệ bản quyền xuất bản số",
-    "author": "Thùy Vi",
+    "author": "Nhật Lâm",
     "tags": [
       "Bản quyền",
       "Xuất bản số"
@@ -2274,9 +2318,10 @@ const articles = {
     ]
   },
   "luat-su-giai-dap": {
+    "thumbnail": "thumbs/luat-su-giai-dap",
     "section": "goc-nhin-chuyen-gia",
     "title": "Cùng luật sư giải đáp những vấn đề pháp lý thường gặp về bản quyền trong lĩnh vực xuất bản số",
-    "author": "Thúy Quỳnh",
+    "author": "Hà My",
     "tags": [
       "Xuất bản",
       "Bản quyền số",
@@ -2333,9 +2378,10 @@ const articles = {
     ]
   },
   "suc-de-khang": {
+    "thumbnail": "thumbs/suc-de-khang",
     "section": "goc-nhin-chuyen-gia",
     "title": "Tăng cường sức đề kháng “virus” xâm phạm bản quyền trong lĩnh vực xuất bản",
-    "author": "Quang Trường",
+    "author": "Bình An",
     "tags": [
       "Bản quyền",
       "Xuất bản",

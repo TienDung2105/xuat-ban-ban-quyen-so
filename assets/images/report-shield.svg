@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 252">
+  <defs>
+    <linearGradient id="purple" x2=".35" y2="1">
+      <stop stop-color="#ff80c6"/><stop offset=".45" stop-color="#c33ba5"/><stop offset="1" stop-color="#54217e"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="1" y2=".6">
+      <stop stop-color="#833582"/><stop offset=".38" stop-color="#fda5de"/><stop offset=".7" stop-color="#8d2b87"/><stop offset="1" stop-color="#541567"/>
+    </linearGradient>
+    <linearGradient id="horn" x2="0" y2="1">
+      <stop stop-color="#edc3ef"/><stop offset=".38" stop-color="white"/><stop offset=".78" stop-color="#ecc5ee"/><stop offset="1" stop-color="#b17abf"/>
+    </linearGradient>
+    <radialGradient id="shade"><stop stop-color="#521572" stop-opacity=".36"/><stop offset="1" stop-color="#841599" stop-opacity="0"/></radialGradient>
+    <path id="badge" d="M166 22Q205 49 253 55V112Q253 184 166 221Q79 184 79 112V55Q127 49 166 22Z"/>
+  </defs>
+  <g fill="url(#purple)" opacity=".32">
+    <path d="M96 174Q26 141 6 40Q80 85 96 174M100 196Q35 190 6 122Q56 141 100 196M249 162Q246 48 355 4Q328 96 249 162M271 163Q307 98 378 87Q335 157 271 163M267 177Q311 147 369 159Q329 190 267 177"/>
+  </g>
+  <ellipse fill="url(#shade)" cx="185" cy="220" rx="181" ry="18"/>
+  <use href="#badge" fill="#711569" stroke="url(#rim)" stroke-width="8" transform="translate(3 4)"/>
+  <use href="#badge" fill="url(#purple)" stroke="url(#rim)" stroke-width="6"/>
+  <use href="#badge" fill="none" stroke="#72206c" stroke-width="3" transform="translate(13 10) scale(.92)"/>
+  <path fill="white" opacity=".09" d="M166 34V207Q90 173 90 112V64Q126 59 166 34"/>
+  <g fill="none" stroke="#fff6ff" stroke-width="9">
+    <circle cx="166" cy="119" r="46"/><path d="M182 103A23 23 0 1 0 182 135" stroke-linecap="round"/>
+  </g>
+  <ellipse fill="url(#shade)" cx="264" cy="240" rx="55" ry="9"/>
+  <g transform="rotate(-24 270 171)">
+    <rect x="227" y="178" width="24" height="58" rx="7" fill="url(#rim)"/>
+    <rect x="200" y="151" width="48" height="40" rx="16" fill="url(#purple)"/>
+    <path d="M231 149Q272 149 307 117V225Q272 193 231 193Q220 171 231 149" fill="url(#horn)"/>
+    <ellipse cx="308" cy="171" rx="26" ry="58" fill="url(#purple)"/>
+    <ellipse cx="310" cy="171" rx="20" ry="51" fill="url(#rim)" stroke="#f89ce1" stroke-width="3"/>
+    <path d="M291 154L312 161Q320 170 312 181L291 188Z" fill="url(#horn)"/>
+    <ellipse cx="312" cy="171" rx="5" ry="10" fill="#fda2dc"/>
+  </g>
+</svg>

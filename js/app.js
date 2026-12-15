@@ -37,6 +37,12 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) =>
 );
 const arrow = '<span aria-hidden="true">⟶</span>';
 const iconPaths = {
+  facebook: '<path stroke="none" fill="currentColor" d="M14 22V13.2h3l.5-3.6H14V7.4c0-1 .3-1.8 1.8-1.8H18V2.3c-.5-.1-1.6-.3-3-.3-3.2 0-5.2 1.9-5.2 5.2v2.4H7v3.6h2.8V22Z"/>',
+  telegram: '<path d="M2 11 22 3l-4 18-7-6 6-7-9 6zM8 14l2 5 2-3"/>',
+  mail: '<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
+  link: '<path d="m10 14 4-4m-6 1 5-6a4.25 4.25 0 1 1 6 6l-3 3m0-1-5 6a4.25 4.25 0 1 1-6-6l3-3"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="m8 11 7-4M8 13l7 4"/>',
+  comment: '<path d="M6 18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-6 4z"/>',
   search: '<circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/>',
   thumbsUp: '<path d="M7 10v12m8-16.1L14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/>',
   flag: '<path d="M4 22V3m0 1c5-3 10 3 16 0v11c-6 3-11-3-16 0"/>',
@@ -50,23 +56,9 @@ const photoSizes = {
 const img = (asset, alt = '', eager = false) =>
   '<img src="' + imagesPath + asset + '.webp" alt="' + escapeHtml(alt) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"' +
     (photoSizes[asset] ? ' width="' + photoSizes[asset][0] + '" height="' + photoSizes[asset][1] + '"' : '') + '>';
-// Prefer a photograph from the same story when its opening image is a chart or a wide group shot.
-const alternateCovers = {
-  'doc-149': 'doc-158', 'doc-552': 'doc-565', 'doc-808': 'doc-811',
-  'doc-1006': 'doc-1012', 'doc-1141': 'doc-1157', 'doc-1177': 'doc-1186',
-  'doc-1204': 'doc-1209', 'doc-1281': 'doc-1293',
-};
-function cover(article) {
-  const asset = alternateCovers[article.asset];
-  const block = asset && article.body.find(block => block.image === asset);
-  return block ? [block.image, block.caption] : [article.asset, article.alt];
-}
-const posters = new Set(['doc-275', 'doc-830', 'doc-836', 'doc-854', 'doc-860', 'doc-994']);
 function photo(article, eager = false) {
-  const [asset, alt] = cover(article);
-  const image = img(asset, alt, eager);
-  if (!posters.has(asset)) return image;
-  return '<span class="poster-preview">' + img(asset) + image + '</span>';
+  const asset = article.thumbnail || article.asset;
+  return '<span class="article-thumb">' + img(asset, '', eager) + img(asset, article.title, eager) + '</span>';
 }
 const credit = item => item.author ? '<span class="story-author">' + escapeHtml(item.author) + '</span>' : '';
 const isCategory = document.body.dataset.page === 'category';
@@ -125,18 +117,27 @@ function footer() {
     '<p class="copyright">© 2026 XB&amp;BQS - Mọi quyền được bảo lưu. Nghiêm cấm sao chép dưới mọi hình thức.</p></div>';
 }
 
+// Fixed Vietnamese lettering from the supplied homepage design. English stays live text.
+function titleArt(key, title) {
+  return isEnglish ? escapeHtml(title) :
+    '<img class="title-art" src="assets/images/title-' + key + '.svg" alt="' + escapeHtml(title) + '">';
+}
+
 function sectionHeading(title, key) {
-  return '<div class="section-heading"><h2>' + title + '</h2>' +
+  return '<div class="section-heading"><h2>' + titleArt(key, title) + '</h2>' +
     (key ? '<a class="more" href="' + categoryPage(key) + '" aria-label="Xem thêm ' + title + '">Xem thêm ' + arrow + '</a>' : '') + '</div>';
 }
 
-function card(key, style = '', asset) {
+function card(key, style = '') {
   const item = articles[key];
-  const summary = (style === 'hot-middle' || style === 'hot-last') && item.excerpt
-    ? '<p>' + escapeHtml(item.excerpt) + '</p>' : '';
+  // The mockup supplies the display date until the feed includes publication dates.
+  const date = item.date || '2026-12-07';
+  const meta = style.includes('hot-')
+    ? '<time class="hot-date" datetime="' + date + '">' + date.split('-').reverse().join('/') + '</time>'
+    : credit(item);
   return '<article class="story-card ' + style + '"><a class="story-link" href="' + articlePage(key) + '">' +
-    '<div class="story-image">' + (asset ? img(asset, '') : photo(item)) + '</div>' +
-    '<div class="story-copy"><h3>' + item.title + '</h3>' + summary + credit(item) + '</div></a></article>';
+    '<div class="story-image">' + photo(item) + '</div>' +
+    '<div class="story-copy"><h3>' + item.title + '</h3>' + meta + '</div></a></article>';
 }
 
 function slideControls(label, extraClass = '') {
@@ -145,11 +146,11 @@ function slideControls(label, extraClass = '') {
     '<button type="button" data-step="1" aria-label="Mục tiếp theo">›</button></div>';
 }
 
-const spotlightSlides = sectionKeys('tieu-diem').map(key => [key, ...cover(articles[key])]);
+const spotlightSlides = sectionKeys('tieu-diem');
 
 function spotlightCaption(index) {
-  const [key] = spotlightSlides[index];
-  const headlines = spotlightSlides.map(([id], i) =>
+  const key = spotlightSlides[index];
+  const headlines = spotlightSlides.map((id, i) =>
     '<h3' + (index === i ? '' : ' inert') + '><a href="' + articlePage(id) + '">' + articles[id].title + '</a></h3>'
   ).join('');
   return '<div class="spotlight-headlines">' + headlines + '</div>' + credit(articles[key]) +
@@ -157,15 +158,15 @@ function spotlightCaption(index) {
 }
 
 function spotlightPhoto(slot) {
-  const [key, asset, alt] = spotlightSlides[(slot + spotlightSlides.length) % spotlightSlides.length];
+  const key = spotlightSlides[(slot + spotlightSlides.length) % spotlightSlides.length];
   return '<a class="spotlight-photo" style="--spotlight-slot:' + slot + '" href="' + articlePage(key) + '"' +
     (slot ? ' inert aria-hidden="true"' : ' aria-current="true"') + '>' +
-    img(asset, alt || articles[key].title, !slot) + '</a>';
+    photo(articles[key], !slot) + '</a>';
 }
 
 function feedbackSection() {
   return '<div class="shell home-end"><section id="phan-anh" aria-labelledby="feedback-title">' +
-    '<div class="section-heading"><h2 id="feedback-title">Phản ánh &amp; Hỏi đáp</h2></div>' +
+    '<div class="section-heading"><h2 id="feedback-title">' + titleArt('phan-anh', 'Phản ánh & Hỏi đáp') + '</h2></div>' +
     '<div class="feedback-grid"><a href="' + feedbackPage + '#gui-phan-anh">' +
     img('feedback-report') + '<span><strong>Gửi phản ánh</strong><small>Thông báo hành vi xâm phạm bản quyền</small></span></a>' +
     '<a href="' + feedbackPage + '#hoi-dap">' + img('feedback-question') +
@@ -183,8 +184,8 @@ function shieldGallery() {
       item.title + '</a></h3><p>' + (summary || item.excerpt) + '</p></div>';
   }).join('');
   // A second run of cards lets the last thumbnail advance without crossing the stage backwards.
-  const cards = [...shieldSlides, ...shieldSlides].map(({key, asset}) =>
-    '<a class="shield-card" href="' + articlePage(key) + '" inert>' + img(asset || articles[key].asset) +
+  const cards = [...shieldSlides, ...shieldSlides].map(({key}) =>
+    '<a class="shield-card" href="' + articlePage(key) + '" inert>' + photo(articles[key]) +
     '<span>' + t('Đọc bài viết', 'Read article') + ' ›</span></a>'
   ).join('');
   const label = t('Bài tiếp theo', 'Next article');
@@ -203,9 +204,11 @@ function home() {
     ['20–30%', 'Mức giảm doanh thu được một số đơn vị phản ánh do vi phạm bản quyền xuất bản phẩm điện tử.'],
   ];
   return '<section class="home-hero" id="ve-chung-toi"><div class="shell hero-inner"><div class="hero-content">' +
-    '<h1>Xuất bản <em>&amp;</em><br>Bản quyền số</h1><p>Bảo vệ bản quyền – Kết nối tri thức</p>' +
+    '<h1>' + (isEnglish ? 'Xuất bản <em>&amp;</em><br>Bản quyền số' : titleArt('masthead', siteName)) +
+    '</h1><p>Bảo vệ bản quyền – Kết nối tri thức</p>' +
     '<a href="' + aboutPage + '">Về chúng tôi <span aria-hidden="true"></span></a></div></div></section>' +
-    '<section class="spotlight" aria-labelledby="spotlight-title"><div class="shell"><div class="section-heading"><h2 id="spotlight-title">Tiêu điểm</h2></div></div>' +
+    '<section class="spotlight" aria-labelledby="spotlight-title"><div class="shell"><div class="section-heading"><h2 id="spotlight-title">' +
+    titleArt('tieu-diem', 'Tiêu điểm') + '</h2></div></div>' +
     '<figure class="spotlight-carousel" data-spotlight><div class="spotlight-viewport"><div class="spotlight-track">' +
     [-2, -1, 0, 1, 2].map(spotlightPhoto).join('') + '</div></div>' + slideControls('Chuyển bài tiêu điểm') +
     '<figcaption class="spotlight-current" aria-live="polite">' + spotlightCaption(0) + '</figcaption></figure></section>' +
@@ -215,12 +218,12 @@ function home() {
     ['ai-viet-sach', 'bia-sach-ai', 'tac-pham-mien-phi', 'giong-doc-ai', 'phan-chia-quyen']
       .map((key, i) => card(key, i ? 'filled' : 'filled large')).join('') + '</div></section>' +
     '<section class="home-hot">' + sectionHeading('Điểm nóng', 'diem-nong') + '<div class="hot-grid">' +
-    card('sach-dien-tu-lau', 'overlay large') + card('sach-lau', 'hot-middle') + card('manga-lau', 'hot-last') + '</div></section>' +
+    card('sach-dien-tu-lau', 'overlay large hot-lead') + card('sach-lau', 'hot-middle') + card('manga-lau', 'hot-last') + '</div></section>' +
     '<section class="shield-section">' + sectionHeading('Lá chắn số', 'la-chan-so') +
     '<div class="shield-grid" data-shield role="group" aria-roledescription="' + t('Trình chiếu', 'Carousel') + '">' +
     shieldGallery() + '</div></section>' +
     '<section class="expert-section" data-carousel><div class="section-heading"><h2><a href="' +
-    categoryPage('goc-nhin-chuyen-gia') + '">Góc nhìn chuyên gia</a></h2></div>' +
+    categoryPage('goc-nhin-chuyen-gia') + '">' + titleArt('goc-nhin-chuyen-gia', 'Góc nhìn chuyên gia') + '</a></h2></div>' +
     slideControls('Cuộn góc nhìn chuyên gia') + '<div class="expert-track" data-carousel-track>' +
     sectionKeys('goc-nhin-chuyen-gia').map(key => '<a class="expert-card" href="' + articlePage(key) + '">' +
       photo(articles[key]) + '<div><p>' + articles[key].author + '</p><strong>' + articles[key].title + '</strong></div></a>').join('') +
@@ -231,8 +234,8 @@ function home() {
 
 function categoryFeature(key, label) {
   const item = articles[key];
-  return '<article class="category-feature"><h1 class="category-ribbon">' + label + '</h1>' +
-    '<a href="' + articlePage(key) + '"><div class="feature-photo">' + photo(item, true) + '</div>' +
+  return '<article class="category-feature"><h1 class="category-ribbon">' + escapeHtml(label) + '</h1>' +
+    '<a href="' + articlePage(key) + '"><div class="feature-photo">' + img(item.thumbnail || item.asset, item.title, true) + '</div>' +
     '<div class="category-feature-copy"><h2>' + item.title + '</h2>' +
     (item.excerpt ? '<p>' + item.excerpt + '</p>' : '') +
     '<div class="feature-meta">' + credit(item) + arrow + '</div></div></a></article>';
@@ -247,18 +250,13 @@ function recommended() {
 
 function tags(keys) {
   const labels = [...new Set(keys.flatMap(key => articles[key].tags))].slice(0, 10);
-  return '<aside class="trending"><h2 class="aside-title">' + t('Từ khóa', 'Keywords') + '</h2><div class="tag-cloud">' +
+  return '<aside class="trending"><h2 class="aside-title">' + t('TAGS HOT TREND', 'Trending tags') + '</h2><div class="tag-cloud">' +
     labels.map(label => '<a href="' + searchPage(label) + '">#' + escapeHtml(label) + '</a>').join('') + '</div></aside>';
 }
 
 function category() {
   const label = sectionNames[currentSection];
   const keys = sectionKeys(currentSection);
-  // Keep text-heavy posters in the list, clear of the headline overlay.
-  if (posters.has(articles[keys[0]].asset)) {
-    const lead = keys.findIndex(key => !posters.has(articles[key].asset));
-    if (lead > 0) keys.unshift(...keys.splice(lead, 1));
-  }
   document.title = label + ' | ' + siteName;
   const briefs = keys.slice(1, 3).map(key => {
     const item = articles[key];
@@ -383,6 +381,7 @@ wireLegalLibrary();
 wireReport();
 const comments = main.querySelector('[data-article-comments]');
 if (comments) {
+  setupArticleShare(comments);
   setupPhotoViewer(comments.closest('article'));
   setupArticleComments(comments);
   setupArticleAudio(comments.closest('article'), comments.dataset.articleComments);
@@ -450,14 +449,14 @@ if (spotlight) {
     if (step) {
       active = position(active + step);
       panels.forEach((panel, index) => {
-        const [key, asset, alt] = spotlightSlides[position(active + index - 2)];
-        const image = panel.querySelector('img');
+        const key = spotlightSlides[position(active + index - 2)];
         panel.href = localizedUrl(articlePage(key));
-        image.src = imagesPath + asset + '.webp';
-        image.alt = translate(alt || articles[key].title);
+        const [backdrop, image] = panel.querySelectorAll('img');
+        backdrop.src = image.src = imagesPath + articles[key].thumbnail + '.webp';
+        image.alt = translate(articles[key].title);
       });
       headlines.forEach((heading, index) => { heading.inert = index !== active; });
-      const [key] = spotlightSlides[active];
+      const key = spotlightSlides[active];
       readButton.href = localizedUrl(articlePage(key));
       slideAuthor.textContent = articles[key].author;
     }

@@ -229,10 +229,6 @@ function wireReport() {
   });
 }
 
-function referenceLink(source) {
-  return '<a class="tool-link" href="' + source + '" target="_blank" rel="noopener noreferrer">' + t('Xem nguồn', 'View source') + '</a>';
-}
-
 // Only a public Worker URL belongs here. The Gemini key stays on the server.
 const copyrightWorkerUrl = 'https://xuat-ban-copyright-assistant.xuatbanbanquyenso2026.workers.dev/api/copyright';
 const copyrightAssistantEndpoint = location.origin === 'http://127.0.0.1:8789'
@@ -334,26 +330,89 @@ function setupCopyrightAssistant() {
   const input = panel.querySelector('input');
   const log = panel.querySelector('.chat-log');
   const buttons = [...panel.querySelectorAll('[data-question], button[type="submit"]')];
-  let pending = false;
-  const show = (open) => {
+  const storageKey = 'xb-bqs:chat:v1:' + new URL('.', location.href).pathname;
+  const prompts = log.querySelector('.chat-prompts');
+  let turns = [];
+  let pending = null;
+
+  function saveSession() {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({turns, previous, open: !panel.hidden}));
+    } catch {
+      // Storage may be blocked or full. Keep the current page usable.
+    }
+  }
+  function show(open, focus = true) {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    (open ? input : toggle).focus();
-  };
+    if (open) log.scrollTop = log.scrollHeight;
+    if (focus) {
+      (open ? input : toggle).focus();
+      saveSession();
+    }
+  }
+  function addLine(text, className = 'chat-answer') {
+    const line = document.createElement('p');
+    line.className = className;
+    line.textContent = text;
+    log.append(line);
+    return line;
+  }
   function faqAnswer(entry, question) {
     const match = articleAnswer(question);
     if (match && !exactFaq(question)) {
-      log.insertAdjacentHTML('beforeend', '<p class="chat-answer">' +
-        t('Theo bài viết trên trang: ', 'From our Vietnamese articles: ') + escapeHtml(match.summary) +
-        '<br><a class="tool-link" href="' + localizedUrl(articlePage(match.key)) + '">' +
-        escapeHtml(articles[match.key].title) + '</a></p>');
-      return;
+      return {text: t('Theo bài viết trên trang: ', 'From our Vietnamese articles: ') + match.summary,
+        url: localizedUrl(articlePage(match.key)), label: articles[match.key].title, breakLine: true};
     }
-    log.insertAdjacentHTML('beforeend', '<p class="chat-answer">' + t('Từ mục hỏi đáp: ', 'From the FAQ: ') + (entry
-      ? t(...entry.answer) + (entry.source ? ' ' + referenceLink(entry.source) : '')
-      : t('Tôi chưa có câu trả lời phù hợp. Bạn có thể chọn một câu hỏi gợi ý hoặc xem trang ',
-          'I could not find a matching answer. Try a suggested question or visit ') + '<a class="tool-link" href="' +
-        localizedUrl('phan-anh-hoi-dap.html#hoi-dap') + '">' + t('Câu hỏi thường gặp', 'Frequently asked questions') + '</a>.') + '</p>');
+    const prefix = t('Từ mục hỏi đáp: ', 'From the FAQ: ');
+    if (entry) return {text: prefix + t(...entry.answer), url: entry.source, label: t('Xem nguồn', 'View source')};
+    return {text: prefix + t('Tôi chưa có câu trả lời phù hợp. Bạn có thể chọn một câu hỏi gợi ý hoặc xem trang',
+      'I could not find a matching answer. Try a suggested question or visit'),
+      url: localizedUrl('phan-anh-hoi-dap.html#hoi-dap'), label: t('Câu hỏi thường gặp', 'Frequently asked questions')};
+  }
+  function renderReply(turn) {
+    if (turn.note) addLine(turn.note);
+    if (turn.result) return displayAnswer(turn.result);
+    if (!turn.reply) return false;
+    const {text, url, label, breakLine} = turn.reply;
+    const line = addLine(text);
+    if (url && /^(https:\/\/|(?:chuyen-muc|phan-anh-hoi-dap)\.html[?#])/.test(url)) {
+      const link = document.createElement('a');
+      link.className = 'tool-link';
+      link.href = url;
+      link.textContent = label;
+      if (url.startsWith('https://')) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      line.append(breakLine ? document.createElement('br') : ' ', link);
+    }
+    return true;
+  }
+  function restoreSession() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey));
+      if (!Array.isArray(saved?.turns)) return;
+      while (prompts.nextSibling) prompts.nextSibling.remove();
+      turns = saved.turns;
+      previous = typeof saved.previous === 'string' ? saved.previous : '';
+      for (const turn of turns) {
+        addLine(turn.question, 'chat-question');
+        renderReply(turn);
+      }
+      show(saved.open === true, false);
+    } catch {
+      // A disabled storage API or corrupt record must not break the chat.
+    }
+  }
+  function sourceLink(source) {
+    const link = document.createElement('a');
+    link.href = source.url;
+    if (link.origin !== location.origin) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    return link;
   }
   function displayAnswer(result) {
     if (typeof result.generalAnswer === 'string' && result.generalAnswer.trim()) {
@@ -377,11 +436,8 @@ function setupCopyrightAssistant() {
         paragraph.append(part.text);
         const source = sources.get(part.ref);
         if (!source) continue;
-        const link = document.createElement('a');
+        const link = sourceLink(source);
         link.className = 'tool-link chat-citation';
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.href = source.url;
         link.textContent = '[' + source.id + ']';
         link.title = source.title;
         link.setAttribute('aria-label', t('Nguồn ', 'Source ') + source.id + ' · ' + source.title);
@@ -394,11 +450,8 @@ function setupCopyrightAssistant() {
     list.className = 'chat-sources';
     for (const source of sources.values()) {
       const item = document.createElement('li');
-      const link = document.createElement('a');
+      const link = sourceLink(source);
       link.className = 'tool-link';
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.href = source.url;
       link.textContent = source.title;
       item.append(link);
       list.append(item);
@@ -409,66 +462,88 @@ function setupCopyrightAssistant() {
   }
   async function answer(question, entry) {
     if (pending) return;
-    const message = document.createElement('p');
-    message.className = 'chat-question';
-    message.textContent = question;
-    log.append(message);
+    const turn = {question};
+    turns.push(turn);
+    addLine(question, 'chat-question');
     const greeting = normalize(question).replace(/[^a-z0-9]+/g, ' ').trim();
     if (/^(hello|hi|hey|alo|xin chao|chao)( (ban|bot|chatbot|gemini|ad|tro ly))?( nhe)?$/.test(greeting)) {
       previous = '';
-      const reply = document.createElement('p');
-      reply.className = 'chat-answer';
-      reply.textContent = endpoint
+      const text = endpoint
         ? t('Chào bạn! Mình có thể trả lời câu hỏi kiến thức chung hoặc giúp bạn tra cứu các bài viết về bản quyền. Bạn muốn hỏi gì?', 'Hi! I can answer general questions or help you find copyright articles. What would you like to know?')
         : t('Chào bạn! Mình có thể giúp bạn tra cứu các bài viết về bản quyền.', 'Hello! I can help you find copyright articles.');
-      log.append(reply);
+      turn.reply = {text};
+      renderReply(turn);
+      saveSession();
       log.scrollTop = log.scrollHeight;
       return;
     }
     if (!endpoint || exactFaq(question) || /[\w.+-]+@[\w.-]+\.\w+|(?:\d[ .-]?){9,}/.test(question)) {
       previous = '';
-      faqAnswer(entry, question);
+      turn.reply = faqAnswer(entry, question);
+      renderReply(turn);
+      saveSession();
       log.scrollTop = log.scrollHeight;
       return;
     }
 
-    const status = document.createElement('p');
-    status.className = 'chat-answer';
-    status.textContent = t('Đang tìm câu trả lời…', 'Finding an answer…');
-    log.append(status);
+    const status = addLine(t('Đang tìm câu trả lời…', 'Finding an answer…'));
     log.scrollTop = log.scrollHeight;
-    pending = true;
-    buttons.forEach((button) => { button.disabled = true; });
+    const controller = new AbortController();
+    pending = controller;
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    buttons.forEach(button => { button.disabled = true; });
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({question, previous, language: t('vi', 'en')}),
-        signal: AbortSignal.timeout(30000),
+        signal: controller.signal,
       });
       if (response.status === 429) {
-        status.textContent = t('Đã đến giới hạn tra cứu. Hãy thử lại sau một phút.', 'Search limit reached. Try again in a minute.');
+        turn.note = t('Đã đến giới hạn tra cứu. Hãy thử lại sau một phút.', 'Search limit reached. Try again in a minute.');
       } else if (!response.ok) {
         throw new Error('Assistant unavailable');
-      } else if (displayAnswer(await response.json())) {
-        previous = question;
-        status.remove();
-        return;
       } else {
-        status.textContent = t('Chưa đủ dữ liệu để trả lời bằng Gemini.', 'Insufficient information for Gemini to answer.');
+        const result = await response.json();
+        if (pending !== controller) return;
+        if (displayAnswer(result)) {
+          turn.result = result;
+          previous = question;
+        } else {
+          turn.note = t('Chưa đủ dữ liệu để trả lời bằng Gemini.', 'Insufficient information for Gemini to answer.');
+        }
       }
-      previous = '';
-      if (entry || articleAnswer(question)) faqAnswer(entry, question);
     } catch {
-      previous = '';
-      status.textContent = t('Hiện chưa thể kết nối trợ lý AI.', 'The AI assistant is currently unavailable.');
-      if (entry || articleAnswer(question)) faqAnswer(entry, question);
+      turn.note = t('Hiện chưa thể kết nối trợ lý AI.', 'The AI assistant is currently unavailable.');
     } finally {
-      pending = false;
-      buttons.forEach((button) => { button.disabled = false; });
-      log.scrollTop = log.scrollHeight;
+      clearTimeout(timeout);
+      if (pending === controller) {
+        pending = null;
+        status.remove();
+        if (!turn.result) {
+          previous = '';
+          if (entry || articleAnswer(question)) turn.reply = faqAnswer(entry, question);
+          renderReply(turn);
+        }
+        buttons.forEach(button => { button.disabled = false; });
+        log.scrollTop = log.scrollHeight;
+        saveSession();
+      }
     }
   }
+  restoreSession();
+  window.addEventListener('pagehide', () => {
+    if (!pending) return;
+    pending.abort();
+    pending = null;
+    turns[turns.length - 1].note = t('Đã chuyển trang khi đang trả lời. Bạn có thể gửi lại câu hỏi.',
+      'The page changed before the answer arrived. You can ask again.');
+    buttons.forEach(button => { button.disabled = false; });
+    saveSession();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreSession();
+  });
   toggle.addEventListener('click', () => show(panel.hidden));
   panel.querySelector('[data-close-chat]').addEventListener('click', () => show(false));
   panel.addEventListener('keydown', (event) => {

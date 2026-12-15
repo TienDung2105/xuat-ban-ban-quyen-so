@@ -232,7 +232,7 @@ function wireReport() {
 // Only a public Worker URL belongs here. The Gemini key stays on the server.
 const copyrightWorkerUrl = 'https://xuat-ban-copyright-assistant.xuatbanbanquyenso2026.workers.dev/api/copyright';
 const copyrightAssistantEndpoint = location.origin === 'http://127.0.0.1:8789'
-  ? '/api/copyright' : location.origin === 'https://tiendung2105.github.io' ? copyrightWorkerUrl : '';
+  ? '/api/copyright' : ['https://tiendung2105.github.io', 'https://xuatbanbanquyenso.vercel.app'].includes(location.origin) ? copyrightWorkerUrl : '';
 
 // Editorial answers link to the article they summarize, separately from official FAQ sources.
 const articleTopics = [

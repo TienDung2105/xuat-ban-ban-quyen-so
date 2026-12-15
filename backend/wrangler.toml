@@ -3,8 +3,9 @@ main = "worker.mjs"
 compatibility_date = "2026-12-12"
 
 [vars]
-ALLOWED_ORIGINS = "https://tiendung2105.github.io"
+ALLOWED_ORIGINS = "https://tiendung2105.github.io,https://xuatbanbanquyenso.vercel.app"
 SITE_URL = "https://tiendung2105.github.io/xuat-ban-ban-quyen-so/"
+VERCEL_SITE_URL = "https://xuatbanbanquyenso.vercel.app/"
 
 [build]
 command = "node build.mjs"

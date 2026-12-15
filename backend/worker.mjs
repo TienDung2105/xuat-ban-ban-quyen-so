@@ -50,7 +50,9 @@ export default {
           !(await env.COPYRIGHT_TOTAL.limit({key: 'copyright'})).success) {
         return Response.json({error: 'rate_limit'}, {status: 429, headers: {...headers, 'Retry-After': '60'}});
       }
-      const answer = await askGemini(input, env);
+      const siteUrl = env.VERCEL_SITE_URL && new URL(env.VERCEL_SITE_URL).origin === origin
+        ? env.VERCEL_SITE_URL : env.SITE_URL;
+      const answer = await askGemini(input, {...env, SITE_URL: siteUrl});
       if (answer === null) return Response.json({error: 'rate_limit'}, {status: 429, headers});
       return Response.json(answer, {headers});
     } catch {

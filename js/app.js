@@ -97,10 +97,7 @@ function header() {
       const isArticleSection = isCategory && key === articles[params.get('bai')]?.section;
       const current = (key === 'about' && isAboutPage) || (key === 'feedback' && isFeedbackPage) ||
         (isSectionPage && key === currentSection) || isArticleSection;
-      const caption = isEnglish ? translate(label) : key === 'about'
-        ? '<img class="nav-wordmark" src="assets/images/nav-about.svg" alt="' + label + '">'
-        : titleArt(key === 'feedback' ? 'phan-anh' : key, label);
-      return '<a href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' + caption + '</a>';
+      return '<a href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' + label + '</a>';
     }).join('') + '</nav>';
 }
 

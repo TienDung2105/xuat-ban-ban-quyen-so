@@ -652,7 +652,9 @@ main:has(.related-articles) { background: linear-gradient(#fafafa, #ededed); }
   .site-header .header-top { width: 85.65%; margin-left: 8.55%; }
   .site-header .header-top .brand strong { font-size: clamp(18px, 1.465vw, 30px); letter-spacing: .01em; font-weight: 700; }
   .site-header .header-top .brand small { font-size: max(9px, .715vw); font-weight: 650; }
-  .site-header .header-top .brand span { padding-top: 1.65vw; }
+  .site-header .header-top .brand { gap: clamp(16px, 1.3vw, 28px); }
+  .site-header .header-top .brand > span { padding-top: .75vw; }
+  .site-header .header-top .brand-wordmark { width: 15.9em; }
   .site-header .header-tools { padding-top: .75vw; }
   .site-header .locale { padding-inline: .6em; }
   .site-header .locale a[aria-current] { text-decoration: none; }

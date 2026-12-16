@@ -34,6 +34,7 @@ const englishPublishingStory = {
 };
 
 function photoCaption(text) {
+  text = translate(text);
   // Separate the credit from the description even when both fit on one line.
   const parts = text.trim().replace(/\s+\./g, '.').replace(/Nguồn:\s*/g, 'Nguồn: ')
     .split(/\s+(?=\(?Nguồn:|\(Ảnh[: ])/);

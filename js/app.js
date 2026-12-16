@@ -282,6 +282,7 @@ const articleTranslations = {
     'A publishing and distribution conference'],
 };
 const englishCopy = new Map([
+  ...Object.entries(articleEnglish),
   [siteName, 'Publishing & Digital Copyright'], [agency, 'Authority of Publication and Library | Ministry of Culture, Sports and Tourism'],
   ['Về chúng tôi', 'About us'], ['Tiêu điểm', 'Spotlight'], ['Hành lang pháp lý', 'Legal Framework'], ['Điểm nóng', 'In the News'],
   ['Lá chắn số', 'Digital Shield'], ['Góc nhìn chuyên gia', 'Expert Perspectives'], ['Xuất bản', 'Publishing'], ['Bản quyền số', 'Digital Copyright'],

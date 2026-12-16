@@ -51,7 +51,7 @@ const narrationVersions = {
 
 async function setupArticleAudio(article, key) {
   const parts = [article.querySelector('h1').textContent.trim()];
-  const englishAudio = isEnglish && Boolean(articleTranslations[key]);
+  const englishAudio = isEnglish;
   for (const node of article.querySelectorAll('.editorial-copy p:not(.editorial-source), .editorial-copy h2, .editorial-copy tr')) {
     parts.push(node.matches('tr') ? [...node.cells].map(cell => cell.textContent).join(', ') : node.textContent.trim());
   }
@@ -110,11 +110,12 @@ async function setupArticleAudio(article, key) {
     voice.replaceChildren();
     if (recorded) voice.add(new Option('Bản đọc tiếng Việt', 'mp3'));
     for (const item of voices) voice.add(new Option(item.name, item.voiceURI));
-    if (!voice.length && synth) voice.add(new Option(englishAudio ? 'English · Device' : 'Tiếng Việt · Thiết bị', 'default'));
+    if (!voice.length && synth && !englishAudio) voice.add(new Option('Tiếng Việt · Thiết bị', 'default'));
     if ([...voice.options].some(o => o.value === selected)) voice.value = selected;
     voice.disabled = voice.length < 2;
     play.disabled = bar.disabled = !voice.length;
-    if (!voice.length) status.textContent = t('Không có giọng đọc phù hợp.', 'No voice available.');
+    if (!voice.length) status.textContent = t('Không có giọng đọc phù hợp.', 'No English voice is installed. Enable an English text-to-speech voice in your device settings.');
+    else status.textContent = '';
   }
 
   function clock(seconds) {

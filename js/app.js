@@ -67,7 +67,7 @@ const isFeedbackPage = document.body.dataset.page === 'feedback';
 const isSectionPage = isCategory && !params.has('q') && !params.has('bai');
 const isLegalPage = isSectionPage && currentSection === 'hanh-lang-phap-ly';
 const brand = () => '<a class="brand" href="index.html" aria-label="' + siteName + ' – Trang chủ">' +
-  img('logo', '', true) + '<span><strong>' + siteName + '</strong><small>' + agency + '</small></span></a>';
+  img('logo-copyright', '', true) + '<span><strong>' + (isEnglish ? 'Publishing &amp; Digital Copyright' : '<img class="brand-wordmark" src="assets/images/header-brand.svg" alt="' + siteName + '">') + '</strong><small>' + agency + '</small></span></a>';
 
 function searchForm(variant = 'header', value = '') {
   const isLookup = variant === 'lookup';
@@ -97,7 +97,10 @@ function header() {
       const isArticleSection = isCategory && key === articles[params.get('bai')]?.section;
       const current = (key === 'about' && isAboutPage) || (key === 'feedback' && isFeedbackPage) ||
         (isSectionPage && key === currentSection) || isArticleSection;
-      return '<a href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' + label + '</a>';
+      const caption = isEnglish ? translate(label) : key === 'about'
+        ? '<img class="nav-wordmark" src="assets/images/nav-about.svg" alt="' + label + '">'
+        : titleArt(key === 'feedback' ? 'phan-anh' : key, label);
+      return '<a href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' + caption + '</a>';
     }).join('') + '</nav>';
 }
 
